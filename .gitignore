@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+*_output.png
+section_demo_output.png
+mine_example_output.png
+corridor_example_output.png

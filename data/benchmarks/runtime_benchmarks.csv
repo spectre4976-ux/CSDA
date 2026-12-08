@@ -1,0 +1,4 @@
+case,effective_length_m,n_stations,n_points_a,n_points_b,upstream_align_s,section_attribution_s,solver_total_s,wall_total_s,per_100m_s,peak_rss_mb
+Go2 corridor (b2 vs c1),88.0,177,1876904,1880031,33.72,50.71,84.43,84.9,95.94,674.9
+Mine Segment 02 (st4 s1),46.5,94,446654,445326,16.26,24.34,40.6,41.08,87.31,428.5
+Mine Segment 10 (st4 s1),189.0,379,1766482,1766778,127.01,145.36,272.37,272.85,144.11,705.0

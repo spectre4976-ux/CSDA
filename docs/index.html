@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSDA: Trustworthy Tunnel Deformation Measurement From Repeated Quadruped-Robot LiDAR Mapping</title>
+  <meta name="description" content="Cross-Section Difference Attribution (CSDA) measures centimeter-scale roadway convergence, floor heave, and roof sag from repeated quadruped-robot LiDAR scans under axial mismatch, frame drift, and equipment clutter.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Trustworthy Tunnel Deformation Measurement From Repeated Quadruped-Robot LiDAR Mapping via Cross-Section Difference Attribution</h1>
+    <div class="sub">Centimeter-scale wall convergence, floor heave, and roof sag under axial chainage mismatch, frame drift, and equipment clutter</div>
+    <div class="authors">
+      Jinying Fan<sup>1</sup>,
+      Jian Pan<sup>2,3*</sup>,
+      Xiaobo Jia<sup>4</sup>,
+      Xizhuo Jiang<sup>2,3</sup>,
+      Hao Luo<sup>5</sup>,
+      Chaoyi Chen<sup>6</sup>,
+      Qing Xu<sup>6</sup>
+    </div>
+    <div class="affiliations">
+      <sup>1</sup>Faculty of Information, Liaoning University &nbsp;&middot;&nbsp;
+      <sup>2</sup>School of Mechanical Engineering and Automation, Northeastern University &nbsp;&middot;&nbsp;
+      <sup>3</sup>State Key Laboratory of Intelligent Deep Metal Mining and Equipment, Northeastern University &nbsp;&middot;&nbsp;
+      <sup>4</sup>School of Resources and Civil Engineering, Northeastern University &nbsp;&middot;&nbsp;
+      <sup>5</sup>College of Information Science and Engineering, Northeastern University &nbsp;&middot;&nbsp;
+      <sup>6</sup>School of Vehicle and Mobility, Tsinghua University
+    </div>
+
+    <div class="links">
+      <a class="btn" href="#teaser">Overview Video</a>
+      <a class="btn secondary" href="#case-studies">3D Comparisons</a>
+      <a class="btn secondary" href="#code-and-data">Data &amp; Reproduction</a>
+      <a class="btn secondary" href="https://github.com/spectre4976-ux/CSDA">GitHub Repo</a>
+    </div>
+  </div>
+</header>
+
+<section id="teaser" class="teaser-section">
+  <div class="wrap">
+    <figure class="feature">
+      <video id="teaser-video" controls autoplay muted loop playsinline preload="auto" poster="assets/videos/teaser_poster.jpg">
+        <source src="assets/videos/teaser_en.mp4" type="video/mp4">
+      </video>
+      <div class="video-switch" role="group" aria-label="Teaser video language">
+        <span>Overview video:</span>
+        <button type="button" class="active" data-teaser="assets/videos/teaser_en.mp4">English</button>
+        <button type="button" data-teaser="assets/videos/teaser_zh.mp4">中文</button>
+      </div>
+    </figure>
+    <p class="pitch">
+      Repeated LiDAR mapping in underground roadways suffers from axial chainage mismatch, frame drift, and relocated equipment that create apparent wall motion even when rock walls remain stationary.
+      <strong>CSDA</strong> aligns normal slices with high-pass DTW, cancels lateral frame drift across opposing mirror-paired sectors, keeps localized bulging with short sub-arcs, and abstains when correspondence or visibility is insufficient.
+    </p>
+  </div>
+</section>
+
+<section id="abstract" class="divider">
+  <div class="wrap">
+    <h2>Abstract</h2>
+    <div class="abstract-body">
+      <p>
+        High in-situ stress and mining disturbance can deform underground roadways between inspections while making manual surveying hazardous. Quadruped robots carrying 3D LiDAR can traverse irregular floors and map full tunnel profiles, yet comparing two independently built maps is confounded by repeat-scan noise, axial chainage mismatch in repetitive reaches, trajectory frame drift, and relocated equipment. Cross-Section Difference Attribution (CSDA) matches gravity-constrained normal slices through affine initialization and monotone dynamic time warping on high-pass cross-section width and height features. Across mirror-paired angular sectors, lateral frame drift cancels while a coherent short sub-arc preserves localized wall bulging; Huber regression with masked LOESS smoothing separates vertical drift to recover floor heave and roof sag, and quantitative reliability checks flag occlusion or withhold unreliable stations.
+      </p>
+      <p>
+        We evaluate CSDA on controlled twin epochs resampled from a 4-km, 3.93-billion-point survey-grade point cloud of the Laohutai underground coal mine (ten representative segments with injected deformation under 4% axial stretch and 4&nbsp;cm isotropic lateral and vertical drift), and on live Unitree Go2 repeat scans of a 95.5-m indoor corridor with spacer-backed calibration panels and relocated obstacles. Under unified 3D gravity-constrained normal slicing on the mine benchmark, CSDA achieves the lowest median RMSE on both native valid stations (1.41&nbsp;cm vs. 6.24&nbsp;cm for Standard M3C2; strictly lowest among all evaluable methods in 30/30 items) and five-method common stations (1.58&nbsp;cm vs. 4.76&nbsp;cm; 23/24 items), reaching 4.23&nbsp;cm (<i>q</i><sub>50</sub>) and 15.75&nbsp;cm (<i>q</i><sub>95</sub>) Probit detection thresholds with 80.1% blind recall (&ge;3&nbsp;cm). A 2&nbsp;&times;&nbsp;2 module-sharing study shows that sharing axial alignment alone still leaves Standard M3C2 limited by vertical drift (2.68&nbsp;cm), and only sharing both axial alignment and vertical drift brings it close to autonomous CSDA (1.60 vs. 1.41&nbsp;cm). On the live Go2 corridor, CSDA detects all six panel readings across two locations with 1.10&nbsp;cm MAE (3D-sliced Standard M3C2: 0.90&nbsp;cm), suppresses undeformed vertical zero-deformation RMSE under CSDA-estimated 6.6&ndash;10.1&nbsp;cm vertical drift to 0.59&ndash;1.92&nbsp;cm (Standard M3C2: 2.56&ndash;4.43&nbsp;cm), and yields fewer native out-of-band exceedances (14 vs. 36 of 378 common stations).
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="mine-survey" class="divider">
+  <div class="wrap">
+    <h2>Underground Mine Point-Cloud Survey</h2>
+    <p class="lead">
+      First-person flythrough excerpts rendered directly from the 3.93-billion-point underground LiDAR survey, followed by the full 4-km point-cloud circuit and the underground mine CAD acquisition plan.
+    </p>
+
+    <div class="grid c3">
+      <figure class="vid">
+        <video muted autoplay loop playsinline preload="none" poster="assets/videos/scene_01.jpg">
+          <source src="assets/videos/scene_01.mp4" type="video/mp4">
+        </video>
+        <figcaption><span class="tag">Straight Reach</span>Feature-sparse haulageway with rails and wall pipelines prone to axial drift.</figcaption>
+      </figure>
+      <figure class="vid">
+        <video muted autoplay loop playsinline preload="none" poster="assets/videos/scene_02.jpg">
+          <source src="assets/videos/scene_02.mp4" type="video/mp4">
+        </video>
+        <figcaption><span class="tag">Wall Clutter</span>Dense multi-layer cable and pipe bundles along an irregular rock arch.</figcaption>
+      </figure>
+      <figure class="vid">
+        <video muted autoplay loop playsinline preload="none" poster="assets/videos/scene_03.jpg">
+          <source src="assets/videos/scene_03.mp4" type="video/mp4">
+        </video>
+        <figcaption><span class="tag">Asymmetric Wall</span>Hanging sidewall curtains and asymmetric cross-section geometry.</figcaption>
+      </figure>
+      <figure class="vid">
+        <video muted autoplay loop playsinline preload="none" poster="assets/videos/scene_04.jpg">
+          <source src="assets/videos/scene_04.mp4" type="video/mp4">
+        </video>
+        <figcaption><span class="tag">Span Transition</span>Cross-cut junction where abrupt width gradients amplify axial mismatch.</figcaption>
+      </figure>
+      <figure class="vid">
+        <video muted autoplay loop playsinline preload="none" poster="assets/videos/scene_05.jpg">
+          <source src="assets/videos/scene_05.mp4" type="video/mp4">
+        </video>
+        <figcaption><span class="tag">Crown Occlusion</span>Suspended overhead ventilation ducts obstructing roof angular sectors.</figcaption>
+      </figure>
+      <figure class="vid">
+        <video muted autoplay loop playsinline preload="none" poster="assets/videos/scene_06.jpg">
+          <source src="assets/videos/scene_06.mp4" type="video/mp4">
+        </video>
+        <figcaption><span class="tag">Heavy Support</span>Central support pillars and high geometric clutter causing partial-wall occlusion.</figcaption>
+      </figure>
+    </div>
+
+    <div style="margin-top: 28px;">
+      <figure class="fig-frame">
+        <img src="assets/figs/mine_route_pointcloud_hd.png" alt="Full 4-km underground roadway point-cloud plan colored by relative elevation" loading="lazy">
+        <figcaption><strong>Full-route 3D LiDAR point cloud (4-km underground circuit).</strong> Colored by relative elevation across a 63.3&nbsp;m vertical span (mean roadway cross-section 5.3&nbsp;&times;&nbsp;3.4&nbsp;m). Circled numbers &#9312;&ndash;&#9321; mark the ten representative benchmark segments across the 28001 working-face area and &minus;330 return reach.</figcaption>
+      </figure>
+
+      <figure class="fig-frame">
+        <img src="assets/figs/mine_cad_plan_hd.png" alt="Underground mine CAD plan view showing the 4-km LiDAR acquisition route from Start to End" loading="lazy">
+        <figcaption><strong>Acquisition route on the underground mine CAD plan.</strong> Cyan arrows trace the continuous 4-km mapping loop from Start to End across haulageways, return airways, junctions, and the 28001 working-face entries.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="mechanism" class="divider">
+  <div class="wrap">
+    <h2>How CSDA Works</h2>
+    <p class="lead">
+      Two independent scans differ for three reasons. CSDA separates them before reporting deformation.
+    </p>
+
+    <figure class="mech wide">
+      <video autoplay muted loop playsinline preload="metadata" poster="assets/videos/mech_three_sources.jpg">
+        <source src="assets/videos/mech_three_sources.mp4" type="video/mp4">
+      </video>
+      <figcaption><span class="tag">Three sources</span>Bilateral inward shift gives same-sign wall readings; lateral frame drift gives opposite signs.</figcaption>
+    </figure>
+
+    <div class="grid c2">
+      <figure class="mech">
+        <video autoplay muted loop playsinline preload="metadata" poster="assets/videos/mech_slicing_real.jpg">
+          <source src="assets/videos/mech_slicing_real.mp4" type="video/mp4">
+        </video>
+        <figcaption><span class="tag">Normal slicing</span>Normal slices along a gravity-constrained centerline.</figcaption>
+      </figure>
+      <figure class="mech">
+        <video autoplay muted loop playsinline preload="metadata" poster="assets/videos/mech_axial_dtw.jpg">
+          <source src="assets/videos/mech_axial_dtw.mp4" type="video/mp4">
+        </video>
+        <figcaption><span class="tag">Axial alignment</span>High-pass DTW realigns stretched scans.</figcaption>
+      </figure>
+    </div>
+
+    <div class="grid c2 mech-row">
+      <figure class="mech">
+        <video autoplay muted loop playsinline preload="metadata" poster="assets/videos/mech_mirror_subarc.jpg">
+          <source src="assets/videos/mech_mirror_subarc.mp4" type="video/mp4">
+        </video>
+        <figcaption><span class="tag">Drift &amp; bulge</span>Mirror pairs suppress lateral drift; short sub-arcs keep local bulging.</figcaption>
+      </figure>
+      <figure class="mech">
+        <video autoplay muted loop playsinline preload="metadata" poster="assets/videos/mech_abstain.jpg">
+          <source src="assets/videos/mech_abstain.mp4" type="video/mp4">
+        </video>
+        <figcaption><span class="tag">Abstention</span>Detected local objects are withheld, not reported.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="case-studies" class="divider">
+  <div class="wrap">
+    <h2>CSDA vs. Standard M3C2</h2>
+    <p class="lead">
+      Same scans, same color scale: every point is colored by the wall closure each method reports at that station. Switch between the sweep animation and drag slider.
+    </p>
+
+    <!-- Case 1: Mine Segment 07 -->
+    <div class="case-block" data-mode="sweep">
+      <div class="case-head">
+        <div class="case-title">Mine roadway &middot; Segment 07</div>
+        <div class="case-controls">
+          <div class="mode-toggle" role="group" aria-label="View mode for Mine Segment 07">
+            <button type="button" data-view="slider">Slider</button>
+            <button type="button" class="active" data-view="sweep">Sweep</button>
+          </div>
+        </div>
+      </div>
+      <div class="case-sweep">
+        <video autoplay muted loop playsinline preload="metadata" poster="assets/videos/anim_seg07_poster.jpg">
+          <source src="assets/videos/anim_seg07.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="case-slider-view">
+        <div class="truth-strip">
+          <img src="assets/figs/seg07_truth.jpg" alt="Segment 07 ground truth injected wall closure on 3D point cloud" loading="lazy">
+          <span class="corner-pill">Ground truth (injected)</span>
+        </div>
+        <div class="compare-slider" role="slider" tabindex="0" aria-label="Compare CSDA and Standard M3C2 on Mine Segment 07" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <img class="img-right" src="assets/figs/seg07_m3c2.jpg" alt="Standard M3C2 wall closure on Segment 07" draggable="false" loading="lazy">
+          <img class="img-left" src="assets/figs/seg07_csda.jpg" alt="CSDA wall closure on Segment 07" draggable="false" loading="lazy">
+          <div class="divider-line"></div>
+          <div class="slider-handle">&#9664;&#9654;</div>
+          <span class="corner-pill csda">CSDA</span>
+          <span class="corner-pill right">Standard M3C2</span>
+        </div>
+      </div>
+      <div class="cbar-wrap">
+        <div class="cbar-group">
+          <span class="cbar-label">Wall closure (cm)</span>
+          <div class="cbar-scale">
+            <div class="cbar-bar mine"></div>
+            <div class="cbar-ticks proportional"><span style="left:0%">&minus;10</span><span style="left:28.6%">0</span><span style="left:45.7%">+6</span><span style="left:71.4%">+15</span><span style="left:100%">+25</span></div>
+          </div>
+        </div>
+        <span class="nan-legend"><span class="nan-swatch"></span>Withheld / unavailable</span>
+      </div>
+      <p class="case-caption">Illustrative 3D visual comparison on real mine geometry (controlled injected deformation, 4% stretch; unshared rigid-ICP Standard M3C2). Axial mismatch drives M3C2 into spurious positive/negative errors (red/cyan) while CSDA tracks the true bands.</p>
+    </div>
+
+    <!-- Case 2: Mine Segment 04 -->
+    <div class="case-block" data-mode="sweep">
+      <div class="case-head">
+        <div class="case-title">Mine roadway &middot; Segment 04 (central supports)</div>
+        <div class="case-controls">
+          <div class="mode-toggle" role="group" aria-label="View mode for Mine Segment 04">
+            <button type="button" data-view="slider">Slider</button>
+            <button type="button" class="active" data-view="sweep">Sweep</button>
+          </div>
+        </div>
+      </div>
+      <div class="case-sweep">
+        <video autoplay muted loop playsinline preload="metadata" poster="assets/videos/anim_seg04_poster.jpg">
+          <source src="assets/videos/anim_seg04.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="case-slider-view">
+        <div class="truth-strip">
+          <img src="assets/figs/seg04_truth.jpg" alt="Segment 04 ground truth injected wall closure on 3D point cloud" loading="lazy">
+          <span class="corner-pill">Ground truth (injected)</span>
+        </div>
+        <div class="compare-slider" role="slider" tabindex="0" aria-label="Compare CSDA and Standard M3C2 on Mine Segment 04" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <img class="img-right" src="assets/figs/seg04_m3c2.jpg" alt="Standard M3C2 wall closure on Segment 04" draggable="false" loading="lazy">
+          <img class="img-left" src="assets/figs/seg04_csda.jpg" alt="CSDA wall closure on Segment 04" draggable="false" loading="lazy">
+          <div class="divider-line"></div>
+          <div class="slider-handle">&#9664;&#9654;</div>
+          <span class="corner-pill csda">CSDA</span>
+          <span class="corner-pill right">Standard M3C2</span>
+        </div>
+      </div>
+      <div class="cbar-wrap">
+        <div class="cbar-group">
+          <span class="cbar-label">Wall closure (cm)</span>
+          <div class="cbar-scale">
+            <div class="cbar-bar mine"></div>
+            <div class="cbar-ticks proportional"><span style="left:0%">&minus;10</span><span style="left:28.6%">0</span><span style="left:45.7%">+6</span><span style="left:71.4%">+15</span><span style="left:100%">+25</span></div>
+          </div>
+        </div>
+        <span class="nan-legend"><span class="nan-swatch"></span>Withheld / unavailable</span>
+      </div>
+      <p class="case-caption">Illustrative 3D visual comparison on real mine geometry with central support pillars and conveyor clutter (controlled injected deformation, Seed&nbsp;1, 4% stretch; unshared rigid-ICP Standard M3C2).</p>
+    </div>
+
+    <!-- Case 3: Physical Unitree Go2 Corridor -->
+    <div class="case-block" data-mode="sweep">
+      <div class="case-head">
+        <div class="case-title">Go2 corridor &middot; live repeat scan</div>
+        <div class="case-controls">
+          <div class="mode-toggle" role="group" aria-label="View mode for Go2 Corridor">
+            <button type="button" data-view="slider">Slider</button>
+            <button type="button" class="active" data-view="sweep">Sweep</button>
+          </div>
+        </div>
+      </div>
+      <div class="case-sweep">
+        <video autoplay muted loop playsinline preload="metadata" poster="assets/videos/anim_corr_poster.jpg">
+          <source src="assets/videos/anim_corr.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="case-slider-view">
+        <div class="truth-strip">
+          <img src="assets/figs/corr_truth.jpg" alt="Go2 corridor ground-truth calibration bands" loading="lazy">
+          <span class="corner-pill">Ground truth</span>
+        </div>
+        <div class="compare-slider" role="slider" tabindex="0" aria-label="Compare CSDA and Standard M3C2 on Go2 Corridor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <img class="img-right" src="assets/figs/corr_m3c2.jpg" alt="Standard M3C2 wall closure on Go2 corridor" draggable="false" loading="lazy">
+          <img class="img-left" src="assets/figs/corr_csda.jpg" alt="CSDA wall closure on Go2 corridor" draggable="false" loading="lazy">
+          <div class="divider-line"></div>
+          <div class="slider-handle">&#9664;&#9654;</div>
+          <span class="corner-pill csda">CSDA</span>
+          <span class="corner-pill right">Standard M3C2</span>
+        </div>
+      </div>
+      <div class="cbar-wrap">
+        <div class="cbar-group">
+          <span class="cbar-label">|Wall closure| (cm)</span>
+          <div class="cbar-scale">
+            <div class="cbar-bar corr"></div>
+            <div class="cbar-ticks proportional"><span style="left:0%">0</span><span style="left:20%">3</span><span style="left:49.3%">7.4</span><span style="left:80%">12</span><span style="left:100%">15</span></div>
+          </div>
+        </div>
+        <span class="nan-legend"><span class="nan-swatch"></span>Withheld by object mask</span>
+      </div>
+      <p class="case-caption">Live Unitree Go2 repeat scans. Both methods detect the two spacer-backed calibration panels across all three scan pairs; across 378 common out-of-band stations, CSDA produces fewer exceedances under each method's native zero-change P95 threshold (14 vs. 36; 8 vs. 8 at a common 3&nbsp;cm threshold), withholds the relocated obstacle in gray, and suppresses undeformed vertical zero-deformation RMSE under CSDA-estimated vertical drift to 0.59&ndash;1.92&nbsp;cm (Standard M3C2: 2.56&ndash;4.43&nbsp;cm).</p>
+    </div>
+  </div>
+</section>
+
+<section id="code-and-data" class="divider">
+  <div class="wrap">
+    <h2>Benchmark Data &amp; Examples</h2>
+    <p class="lead">
+      The companion repository distributes the benchmark JSON records, CSV tables, one-command verifier, and six runnable Python examples (three synthetic concept demos, one twin-epoch mine benchmark example, and two live Go2 corridor examples). The full solver, comparison-method scripts, corridor point clouds, and ten representative mine segment point clouds will be released upon manuscript acceptance.
+    </p>
+
+    <div class="code-card">
+<pre>git clone https://github.com/spectre4976-ux/CSDA.git
+cd CSDA
+pip install -r requirements.txt
+python3 scripts/verify_paper_results.py
+python3 examples/01_mirror_pair_toy/demo_mirror_pairs.py
+python3 examples/02_axial_alignment_toy/demo_axial_alignment.py
+python3 examples/03_vertical_drift_toy/demo_vertical_drift.py
+python3 examples/04_corridor_sections/plot_section_demo.py
+python3 examples/05_mine_profiles/plot_mine_example.py
+python3 examples/06_corridor_repeat_scans/plot_corridor_example.py</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    CSDA &nbsp;&middot;&nbsp; Liaoning University &middot; Northeastern University &middot; Tsinghua University
+  </div>
+</footer>
+
+<script>
+(function () {
+  var teaserVid = document.getElementById('teaser-video');
+  document.querySelectorAll('.video-switch button[data-teaser]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var src = btn.getAttribute('data-teaser');
+      if (!teaserVid || !src) return;
+      document.querySelectorAll('.video-switch button[data-teaser]').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      var sourceEl = teaserVid.querySelector('source');
+      if (sourceEl) sourceEl.setAttribute('src', src);
+      teaserVid.load();
+      teaserVid.play().catch(function () {});
+    });
+  });
+
+  document.querySelectorAll('.case-block .mode-toggle').forEach(function (group) {
+    var block = group.closest('.case-block');
+    var vid = block ? block.querySelector('.case-sweep video') : null;
+    group.querySelectorAll('button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-view');
+        block.setAttribute('data-mode', mode);
+        group.querySelectorAll('button').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        if (vid) {
+          if (mode === 'sweep') vid.play().catch(function () {});
+          else vid.pause();
+        }
+      });
+    });
+  });
+
+  document.querySelectorAll('.compare-slider').forEach(function (slider) {
+    var dragging = false;
+    function setPos(pct) {
+      var clamped = Math.max(0, Math.min(100, pct));
+      slider.style.setProperty('--pos', clamped.toFixed(2) + '%');
+      slider.setAttribute('aria-valuenow', String(Math.round(clamped)));
+    }
+    function updateFromClientX(clientX) {
+      var rect = slider.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      setPos(((clientX - rect.left) / rect.width) * 100);
+    }
+    slider.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      slider.setPointerCapture(e.pointerId);
+      updateFromClientX(e.clientX);
+    });
+    slider.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      updateFromClientX(e.clientX);
+    });
+    slider.addEventListener('pointerup', function (e) {
+      dragging = false;
+      if (slider.hasPointerCapture(e.pointerId)) slider.releasePointerCapture(e.pointerId);
+    });
+    slider.addEventListener('pointercancel', function () { dragging = false; });
+    slider.addEventListener('keydown', function (e) {
+      var cur = parseFloat(slider.getAttribute('aria-valuenow') || '50');
+      if (e.key === 'ArrowLeft') { setPos(cur - 5); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { setPos(cur + 5); e.preventDefault(); }
+      else if (e.key === 'Home') { setPos(0); e.preventDefault(); }
+      else if (e.key === 'End') { setPos(100); e.preventDefault(); }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
