@@ -3,32 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CSDA: Trustworthy Tunnel Deformation Measurement From Repeated Quadruped-Robot LiDAR Mapping</title>
-  <meta name="description" content="Cross-Section Difference Attribution (CSDA) measures centimeter-scale roadway convergence, floor heave, and roof sag from repeated quadruped-robot LiDAR scans under axial mismatch, frame drift, and equipment clutter.">
+  <title>CSDA: Measuring Mine Roadway Deformation With a Quadruped Robot Using Cross-Sectional Difference Attribution</title>
+  <meta name="description" content="Cross-Sectional Difference Attribution (CSDA) measures centimeter-scale mine roadway convergence, floor heave, and roof subsidence from repeat quadruped-robot LiDAR maps under axial mismatch, frame drift, and equipment occlusion.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
 <header>
   <div class="wrap">
-    <h1>Trustworthy Tunnel Deformation Measurement From Repeated Quadruped-Robot LiDAR Mapping via Cross-Section Difference Attribution</h1>
-    <div class="sub">Centimeter-scale wall convergence, floor heave, and roof sag under axial chainage mismatch, frame drift, and equipment clutter</div>
+    <h1>Measuring Mine Roadway Deformation With a Quadruped Robot Using Cross-Sectional Difference Attribution</h1>
+    <div class="sub">CSDA: Cross-Sectional Difference Attribution &mdash; centimeter-scale wall convergence, floor heave, and roof subsidence with GUM-based single-side uncertainty</div>
     <div class="authors">
       Jinying Fan<sup>1</sup>,
       Jian Pan<sup>2,3*</sup>,
       Xiaobo Jia<sup>4</sup>,
       Xizhuo Jiang<sup>2,3</sup>,
-      Hao Luo<sup>5</sup>,
-      Chaoyi Chen<sup>6</sup>,
-      Qing Xu<sup>6</sup>
+      Hao Luo<sup>1</sup>,
+      Chaoyi Chen<sup>5</sup>,
+      Qing Xu<sup>5</sup>
     </div>
     <div class="affiliations">
       <sup>1</sup>Faculty of Information, Liaoning University &nbsp;&middot;&nbsp;
       <sup>2</sup>School of Mechanical Engineering and Automation, Northeastern University &nbsp;&middot;&nbsp;
       <sup>3</sup>State Key Laboratory of Intelligent Deep Metal Mining and Equipment, Northeastern University &nbsp;&middot;&nbsp;
       <sup>4</sup>School of Resources and Civil Engineering, Northeastern University &nbsp;&middot;&nbsp;
-      <sup>5</sup>College of Information Science and Engineering, Northeastern University &nbsp;&middot;&nbsp;
-      <sup>6</sup>School of Vehicle and Mobility, Tsinghua University
+      <sup>5</sup>School of Vehicle and Mobility, Tsinghua University
     </div>
 
     <div class="links">
@@ -64,10 +63,10 @@
     <h2>Abstract</h2>
     <div class="abstract-body">
       <p>
-        High in-situ stress and mining disturbance can deform underground roadways between inspections while making manual surveying hazardous. Quadruped robots carrying 3D LiDAR can traverse irregular floors and map full tunnel profiles, yet comparing two independently built maps is confounded by repeat-scan noise, axial chainage mismatch in repetitive reaches, trajectory frame drift, and relocated equipment. Cross-Section Difference Attribution (CSDA) matches gravity-constrained normal slices through affine initialization and monotone dynamic time warping on high-pass cross-section width and height features. Across mirror-paired angular sectors, lateral frame drift cancels while a coherent short sub-arc preserves localized wall bulging; Huber regression with masked LOESS smoothing separates vertical drift to recover floor heave and roof sag, and quantitative reliability checks flag occlusion or withhold unreliable stations.
+        Axial mismatch, gait noise, reference-frame drift, and equipment occlusion confound centimeter-scale measurements of rock deformation from repeat maps made by a quadruped robot. We present cross-sectional difference attribution (CSDA). It uses gravity-constrained cross sections and dynamic time warping of high-pass features to match stations between surveys. Mirrored sector pairs and a drift smoother that excludes deforming regions separate total convergence, individual roof and floor displacements, and local occlusion, while GUM-based uncertainty criteria determine when to withhold a reading.
       </p>
       <p>
-        We evaluate CSDA on controlled twin epochs resampled from a 4-km, 3.93-billion-point survey-grade point cloud of the Laohutai underground coal mine (ten representative segments with injected deformation under 4% axial stretch and 4&nbsp;cm isotropic lateral and vertical drift), and on live Unitree Go2 repeat scans of a 95.5-m indoor corridor with spacer-backed calibration panels and relocated obstacles. Under unified 3D gravity-constrained normal slicing on the mine benchmark, CSDA achieves the lowest median RMSE on both native valid stations (1.41&nbsp;cm vs. 6.24&nbsp;cm for Standard M3C2; strictly lowest among all evaluable methods in 30/30 items) and five-method common stations (1.58&nbsp;cm vs. 4.76&nbsp;cm; 23/24 items), reaching 4.23&nbsp;cm (<i>q</i><sub>50</sub>) and 15.75&nbsp;cm (<i>q</i><sub>95</sub>) Probit detection thresholds with 80.1% blind recall (&ge;3&nbsp;cm). A 2&nbsp;&times;&nbsp;2 module-sharing study shows that sharing axial alignment alone still leaves Standard M3C2 limited by vertical drift (2.68&nbsp;cm), and only sharing both axial alignment and vertical drift brings it close to autonomous CSDA (1.60 vs. 1.41&nbsp;cm). On the live Go2 corridor, CSDA detects all six panel readings across two locations with 1.10&nbsp;cm MAE (3D-sliced Standard M3C2: 0.90&nbsp;cm), suppresses undeformed vertical zero-deformation RMSE under CSDA-estimated 6.6&ndash;10.1&nbsp;cm vertical drift to 0.59&ndash;1.92&nbsp;cm (Standard M3C2: 2.56&ndash;4.43&nbsp;cm), and yields fewer native out-of-band exceedances (14 vs. 36 of 378 common stations).
+        We injected deformation into paired surveys derived from measured roadway geometry along ten segments totaling 1,422.5&nbsp;m at Laohutai Mine (4-km, 3.93-billion-point survey) and compared CSDA against six methods. CSDA achieved a median RMSE of 1.41&nbsp;cm, well below 6.24&nbsp;cm for standard M3C2, 5.38&nbsp;cm for local ICP+M3C2, and 4.97&nbsp;cm for 2-D section ICP. Screening individual roof and floor readings for uncertainty and closure reduced valid outputs from 93.4% to 75.3% and the median RMSE to 1.16&nbsp;cm; for Level&nbsp;II single-side readings with ground-truth magnitudes above 3&nbsp;cm, 71.96% and 93.84% of errors fell within &plusmn;<i>u</i><sub>split</sub> and &plusmn;1.96<i>u</i><sub>split</sub>, respectively. In repeat Unitree Go2 robot surveys of a 95.5-m corridor, CSDA detected all six panel changes with a mean absolute error of 1.10&nbsp;cm, reduced the RMSE on the undeformed roof and floor from 2.56&ndash;4.43&nbsp;cm to 0.59&ndash;1.92&nbsp;cm, and maintained 94.31% &plusmn;1.96<i>u</i><sub>split</sub> coverage across all 15 corridor pairs.
       </p>
     </div>
   </div>
@@ -321,7 +320,7 @@
   <div class="wrap">
     <h2>Benchmark Data &amp; Examples</h2>
     <p class="lead">
-      The companion repository distributes the benchmark JSON records, CSV tables, one-command verifier, and six runnable Python examples (three synthetic concept demos, one twin-epoch mine benchmark example, and two live Go2 corridor examples). The full solver, comparison-method scripts, corridor point clouds, and ten representative mine segment point clouds will be released upon manuscript acceptance.
+      The companion repository distributes the 7-method benchmark JSON records, GUM uncertainty arrays, CSV tables, one-command verification suite (Tables I&ndash;VII &amp; Figs. 6&ndash;10), and six runnable Python examples. Upon manuscript acceptance, we will release the CSDA core solver source code, ROS&nbsp;2 nodes for onboard Go2 point cloud preprocessing and near-field depth completion, full evaluation scripts for all seven methods, repeat corridor point clouds, and ten representative mine roadway segments approved for release.
     </p>
 
     <div class="code-card">

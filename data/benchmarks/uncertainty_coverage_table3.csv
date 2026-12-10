@@ -1,0 +1,10 @@
+scale,subset,readings_n,median_cm,iqr_low_cm,iqr_high_cm,norm_err_median,norm_err_p95,cov_1x_pct,cov_1p96x_pct
+u_split,"Mine, 60 m windows, all Level II readings",4600,1.65,1.22,2.15,0.313,1.285,90.39,98.54
+u_split,"Mine, 60 m windows, |truth| > 3 cm",731,2.14,1.63,2.86,0.634,2.125,71.96,93.84
+u_split,"Mine, 60 m windows, |truth| <= 3 cm",3869,1.55,1.18,2.04,0.274,1.076,93.87,99.43
+u_split,"Mine, full interior, |truth| > 3 cm",1043,2.21,1.71,2.82,0.57,1.899,75.65,95.4
+u_split,"Robot corridor, reference pairs (3 pairs)",812,1.44,1.21,1.72,0.462,2.039,77.71,93.97
+u_split,"Robot corridor, all pairs (15 pairs)",3850,1.33,1.07,1.7,0.437,2.023,78.03,94.31
+B_split,"Mine, 60 m windows, all Level II readings",4600,4.15,3.53,4.89,0.121,0.55,98.87,99.91
+B_split,"Mine, 60 m windows, |truth| > 3 cm",731,4.18,3.69,5.13,0.318,1.046,94.12,99.59
+B_split,"Mine, full interior, all Level II readings",9660,4.33,3.57,5.05,0.109,0.461,99.4,99.96

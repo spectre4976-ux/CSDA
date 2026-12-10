@@ -15,9 +15,11 @@ import numpy as np
 REF_METHODS = ("Standard M3C2", "M3C2-EP", "C2C+ICP")
 FOUR_METHODS = ("CSDA", *REF_METHODS)
 PAIR_METHODS = ("CSDA", "Standard M3C2")
-ALL_METHODS = (*FOUR_METHODS, "SecFit")
+FIVE_METHODS = (*FOUR_METHODS, "SecFit")
+ALL_METHODS = ("CSDA", "Local ICP+M3C2", "2-D section ICP", *REF_METHODS, "SecFit")
 CHANNELS = ("closure_h", "heave", "sag")
 PREFIX = {"Standard M3C2": "m3c2", "M3C2-EP": "m3c2ep", "C2C+ICP": "c2c"}
+NEW_PREFIX = {"Local ICP+M3C2": "locicp", "2-D section ICP": "secicp"}
 
 
 def finite_median(values) -> float | None:

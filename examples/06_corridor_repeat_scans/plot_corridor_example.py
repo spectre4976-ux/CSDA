@@ -10,7 +10,14 @@ import numpy as np
 
 DATA = Path(__file__).with_name("corridor_example_profiles.npz")
 PAIRS = ("b2_c1", "b2_c2", "b2_c3")
-METHODS = (("csda", "CSDA"), ("m3c2", "Standard M3C2"), ("m3c2ep", "M3C2-EP"), ("c2c", "C2C+ICP"))
+METHODS = (
+    ("csda", "CSDA"),
+    ("locicp", "Local ICP+M3C2"),
+    ("secicp", "2-D section ICP"),
+    ("m3c2", "Standard M3C2"),
+    ("m3c2ep", "M3C2-EP"),
+    ("c2c", "C2C+ICP"),
+)
 
 
 def main():

@@ -6,7 +6,7 @@ Run from the repository root:
 python3 examples/04_corridor_sections/plot_section_demo.py --out section_demo_output.png
 ```
 
-Each 5° slot pairs the signed normal shifts of two opposing wall sectors; when opposing wall normals are anti-parallel, lateral frame drift cancels in the sum (non-symmetric sections satisfy the analytical drift bound in Section 5.5 of the manuscript). Positive closure indicates inward motion. Filled bars mark primary core pairs. Values here are single-station readouts; Table 6 of the manuscript compares 1.5 m sliding-window medians against the calibration panels.
+Each 5° slot pairs the signed normal shifts of two opposing wall sectors; when opposing wall normals are anti-parallel, lateral frame drift cancels in the sum (non-symmetric sections satisfy the analytical drift bound in Section V-E of the manuscript). Positive closure indicates inward motion. Filled bars mark primary core pairs. Values here are single-station readouts; Table VI of the manuscript compares 1.5 m sliding-window medians against the calibration panels.
 
 | Member in `section_demo_data.npz` | Shape | Description |
 |---|---|---|

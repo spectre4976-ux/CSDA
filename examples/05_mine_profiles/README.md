@@ -12,4 +12,4 @@ This example loads Seed-1 station profiles from the 60 m evaluation window on Mi
 - `10`: shared axial scale with unsupervised longitudinal refit.
 - `11`: shared axial alignment and vertical drift estimate.
 
-The script prints Seed-1 per-channel RMSE (computed on each curve's own valid stations) in centimeters and writes a 2 × 3 comparison plot; three-seed four-method common-station medians are reported in Table 4 and `data/benchmarks/mine_sharing_2x2.csv`.
+The script prints Seed-1 per-channel RMSE (computed on each curve's own valid stations) in centimeters and writes a 2 × 3 comparison plot; three-seed four-method common-station medians are reported in Table IV and `data/benchmarks/mine_sharing_2x2.csv`.

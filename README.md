@@ -1,7 +1,7 @@
-<h1 align="center">CSDA: Cross-Section Difference Attribution</h1>
+<h1 align="center">CSDA: Cross-Sectional Difference Attribution</h1>
 
 <p align="center">
-  Measuring underground roadway deformation from repeated quadruped-robot LiDAR scans
+  Measuring Mine Roadway Deformation With a Quadruped Robot Using Cross-Sectional Difference Attribution
 </p>
 
 <p align="center">
@@ -17,15 +17,15 @@
 
 ## What is CSDA?
 
-Comparing two independently mapped LiDAR scans of an underground mine roadway is rarely straightforward: registration drifts along long, featureless straight reaches, small trajectory errors shift the cross-section frame, and parked or relocated equipment alters the visible wall. **CSDA** (Cross-Section Difference Attribution) aligns normal cross-section slices along the roadway, separates true wall deformation from frame drift and local objects using opposing mirror-pair geometry and smooth vertical-drift estimation, and withholds stations where visibility or correspondence is insufficient.
+Comparing two independently mapped LiDAR scans of an underground mine roadway is rarely straightforward: registration drifts along long, featureless straight reaches, gait disturbances and trajectory drift shift the cross-section frame, and parked or relocated equipment alters the visible wall. **CSDA** (Cross-Sectional Difference Attribution) aligns gravity-constrained cross-section slices along the roadway, separates true rock deformation from frame drift and local objects using mirrored angular sector pairs and masked vertical-drift smoothing, assigns GUM-based single-side measurement uncertainty, and withholds readings when correspondence or wall visibility is insufficient.
 
 ## Highlights
 
-- **Axial alignment in repetitive tunnels:** high-pass cross-section width and height features guide monotone DTW alignment without absorbing localized wall convergence.
+- **Axial alignment in repetitive roadways:** 9-m high-pass cross-section width and height features guide affine-initialized monotone DTW alignment without absorbing localized wall convergence.
 - **Mirror-pair drift cancellation & local sub-arcs:** opposing angular wall sectors cancel lateral frame drift in their sum while a coherent 25° sub-arc preserves localized bulging.
-- **Vertical drift decoupling:** per-section Huber IRLS translation fitting followed by adaptive masked tricube LOESS (`L_drift = 12 m`, `4.8 m` half-window; local quadratic with linear/median fallback under sparse support) on stable stations separates smooth vertical trajectory drift to recover floor heave and roof sag individually.
-- **Active abstention:** stations affected by relocated equipment, heavy occlusion, or unreliable alignment are flagged or withheld rather than returning misleading estimates.
-- **Evaluated on real underground geometry and live robot scans:** tested on controlled twin epochs resampled from a 4-km survey-grade coal-mine point cloud and on live Unitree Go2 repeat corridor scans.
+- **Vertical drift separation:** per-section Huber IRLS translation fitting followed by 12-m deformation-masked LOESS smoothing on stable stations separates smooth vertical trajectory drift to recover floor heave and roof subsidence individually.
+- **GUM uncertainty & four-level abstention:** a five-component GUM standard uncertainty $u_{\mathrm{split}}$ (scaling sector dispersion by $N_{\mathrm{eff}} \approx 6$ independent blocks for gait-correlated clumps) and a conservative screening bound $B_{\mathrm{split}}$ with roof–floor closure check govern four reporting levels that flag anomalies or withhold unreliable channels.
+- **Evaluated on real underground geometry and live robot scans:** benchmarked against six comparison methods on controlled twin epochs resampled from a 4-km survey-grade coal-mine point cloud (10 segments, 1,422.5 m) and on live Unitree Go2 repeat corridor scans (95.5 m).
 
 ## See it in action
 
@@ -72,6 +72,9 @@ Every example below runs in a few seconds with only `numpy` and `matplotlib` and
 git clone https://github.com/spectre4976-ux/CSDA.git
 cd CSDA
 pip install -r requirements.txt
+
+# One-command verification of Tables I-VII and Figs. 6-10
+python3 scripts/verify_paper_results.py
 
 # Concept demos (synthetic illustrations of each core idea)
 python3 examples/01_mirror_pair_toy/demo_mirror_pairs.py
@@ -126,24 +129,26 @@ python3 examples/06_corridor_repeat_scans/plot_corridor_example.py
 
 ```text
 ├── examples/          # 3 synthetic concept demos + 3 mine-benchmark and Go2 corridor examples
-├── data/benchmarks/   # Benchmark JSON records and directly viewable CSV result tables
-├── scripts/           # One-command paper verification suite
+├── data/benchmarks/   # Benchmark JSON records, GUM uncertainty arrays, and CSV result tables
+├── scripts/           # One-command paper verification suite (Tables I-VII & Figs. 6-10)
 ├── reviewers/         # Verification guide, summary tables, and evaluation rules
 └── docs/              # Project website (GitHub Pages) and README figures/GIFs
 ```
 
 ## Release status
 
-- [x] Benchmark records, CSV result tables, and verification suite
+- [x] Evaluation statistics, per-seed 7-method results, GUM uncertainty records, CSV tables, and verification suite
 - [x] Interactive project page, overview videos, and six runnable visual examples
-- [ ] Full CSDA solver and comparison-method scripts *(upon manuscript acceptance)*
-- [ ] Corridor repeat-scan point clouds and ten representative mine roadway segment point clouds *(upon manuscript acceptance)*
+- [ ] CSDA core solver source code *(upon manuscript acceptance)*
+- [ ] ROS 2 nodes for onboard Go2 point cloud preprocessing and near-field depth completion *(upon manuscript acceptance)*
+- [ ] Full evaluation scripts for all seven methods *(upon manuscript acceptance)*
+- [ ] Repeat corridor point clouds and ten representative mine roadway segment point clouds approved for release *(upon manuscript acceptance)*
 
-The complete 4-km survey-grade mine point cloud is subject to mine safety and industrial data governance policies and is available for academic research upon reasonable request.
+Access to the full 4-km survey-grade Laohutai mine point cloud is governed by mine safety and company data management requirements; requests may be directed to the corresponding author (`panjian@me.neu.edu.cn`).
 
 ## For reviewers
 
-Instructions for reproducing and checking all manuscript tables and figures are collected in [reviewers/README.md](reviewers/README.md).
+Instructions for reproducing and checking all manuscript tables and figures (Tables I–VII and Figs. 6–10) are collected in [reviewers/README.md](reviewers/README.md).
 
 ## License
 
