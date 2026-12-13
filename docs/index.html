@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CSDA: Measuring Mine Roadway Deformation With a Quadruped Robot Using Cross-Sectional Difference Attribution</title>
-  <meta name="description" content="Cross-Sectional Difference Attribution (CSDA) measures centimeter-scale mine roadway convergence, floor heave, and roof subsidence from repeat quadruped-robot LiDAR maps under axial mismatch, frame drift, and equipment occlusion.">
+  <title>CSDA: Cross-Sectional Difference Attribution for Robotic Mine Roadway Deformation Measurement</title>
+  <meta name="description" content="Cross-Sectional Difference Attribution (CSDA) measures centimeter-scale mine roadway convergence, floor heave, and roof subsidence from repeat inspection-robot LiDAR maps under axial mismatch, motion and gait disturbances, frame drift, and equipment occlusion.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
 <header>
   <div class="wrap">
-    <h1>Measuring Mine Roadway Deformation With a Quadruped Robot Using Cross-Sectional Difference Attribution</h1>
+    <h1>Cross-Sectional Difference Attribution for Robotic Mine Roadway Deformation Measurement</h1>
     <div class="sub">CSDA: Cross-Sectional Difference Attribution &mdash; centimeter-scale wall convergence, floor heave, and roof subsidence with GUM-based single-side uncertainty</div>
     <div class="authors">
       Jinying Fan<sup>1</sup>,
@@ -63,10 +63,10 @@
     <h2>Abstract</h2>
     <div class="abstract-body">
       <p>
-        Axial mismatch, gait noise, reference-frame drift, and equipment occlusion confound centimeter-scale measurements of rock deformation from repeat maps made by a quadruped robot. We present cross-sectional difference attribution (CSDA). It uses gravity-constrained cross sections and dynamic time warping of high-pass features to match stations between surveys. Mirrored sector pairs and a drift smoother that excludes deforming regions separate total convergence, individual roof and floor displacements, and local occlusion, while GUM-based uncertainty criteria determine when to withhold a reading.
+        In mine environments, axial mismatch, motion and gait disturbances, reference-frame drift, and equipment occlusion confound inspection-robot maps, making roadway deformation difficult to measure directly. We present cross-sectional difference attribution (CSDA). It uses gravity-constrained cross sections and dynamic time warping of high-pass features to match stations between surveys. Mirrored sector pairs and a drift smoother that excludes deforming regions separate total convergence, individual roof and floor displacements, and local occlusion, while GUM-based uncertainty criteria determine when to withhold a reading.
       </p>
       <p>
-        We injected deformation into paired surveys derived from measured roadway geometry along ten segments totaling 1,422.5&nbsp;m at Laohutai Mine (4-km, 3.93-billion-point survey) and compared CSDA against six methods. CSDA achieved a median RMSE of 1.41&nbsp;cm, well below 6.24&nbsp;cm for standard M3C2, 5.38&nbsp;cm for local ICP+M3C2, and 4.97&nbsp;cm for 2-D section ICP. Screening individual roof and floor readings for uncertainty and closure reduced valid outputs from 93.4% to 75.3% and the median RMSE to 1.16&nbsp;cm; for Level&nbsp;II single-side readings with ground-truth magnitudes above 3&nbsp;cm, 71.96% and 93.84% of errors fell within &plusmn;<i>u</i><sub>split</sub> and &plusmn;1.96<i>u</i><sub>split</sub>, respectively. In repeat Unitree Go2 robot surveys of a 95.5-m corridor, CSDA detected all six panel changes with a mean absolute error of 1.10&nbsp;cm, reduced the RMSE on the undeformed roof and floor from 2.56&ndash;4.43&nbsp;cm to 0.59&ndash;1.92&nbsp;cm, and maintained 94.31% &plusmn;1.96<i>u</i><sub>split</sub> coverage across all 15 corridor pairs.
+        Using a quadruped robot as a representative platform, we injected deformation into paired surveys derived from measured roadway geometry along ten segments totaling 1,422.5&nbsp;m at Laohutai Mine (4-km, 3.93-billion-point survey) and compared CSDA against six methods. CSDA achieved a median RMSE of 1.41&nbsp;cm, well below 6.24&nbsp;cm for standard M3C2, 5.38&nbsp;cm for local ICP+M3C2, and 4.97&nbsp;cm for 2-D section ICP. Screening individual roof and floor readings for uncertainty and closure reduced valid outputs from 93.4% to 75.3% and the median RMSE to 1.16&nbsp;cm; for Level&nbsp;II single-side readings with ground-truth magnitudes above 3&nbsp;cm, 71.96% and 93.84% of errors fell within &plusmn;<i>u</i><sub>split</sub> and &plusmn;1.96<i>u</i><sub>split</sub>, respectively. In repeat Unitree Go2 robot surveys of a 95.5-m corridor, CSDA detected all six panel changes with a mean absolute error of 1.10&nbsp;cm, reduced the RMSE on the undeformed roof and floor from 2.56&ndash;4.43&nbsp;cm to 0.59&ndash;1.92&nbsp;cm, and maintained 94.31% &plusmn;1.96<i>u</i><sub>split</sub> coverage across all 15 corridor pairs.
       </p>
     </div>
   </div>

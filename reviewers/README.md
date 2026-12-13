@@ -1,6 +1,6 @@
 # Verification guide for reviewers
 
-This folder collects the benchmark verification instructions, result summaries, and evaluation rules corresponding to **Tables I–VII** and **Figs. 6–10** of the manuscript (*Measuring Mine Roadway Deformation With a Quadruped Robot Using Cross-Sectional Difference Attribution*). During peer review, `scripts/verify_paper_results.py` performs **downstream statistical verification from the precomputed station-level profile arrays, GUM uncertainty component arrays, and registration bundles** in `data/benchmarks/`; end-to-end raw point-cloud execution will be enabled upon manuscript acceptance when the full solver, onboard Go2 ROS 2 nodes, and point clouds are released.
+This folder collects the benchmark verification instructions, result summaries, and evaluation rules corresponding to **Tables I–VII** and **Figs. 6–10** of the manuscript (*Cross-Sectional Difference Attribution for Robotic Mine Roadway Deformation Measurement*). During peer review, `scripts/verify_paper_results.py` performs **downstream statistical verification from the precomputed station-level profile arrays, GUM uncertainty component arrays, and registration bundles** in `data/benchmarks/`; end-to-end raw point-cloud execution will be enabled upon manuscript acceptance when the full solver, onboard Go2 ROS 2 nodes, and point clouds are released.
 
 ## One-command verification
 

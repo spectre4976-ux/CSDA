@@ -1,7 +1,7 @@
 <h1 align="center">CSDA: Cross-Sectional Difference Attribution</h1>
 
 <p align="center">
-  Measuring Mine Roadway Deformation With a Quadruped Robot Using Cross-Sectional Difference Attribution
+  Cross-Sectional Difference Attribution for Robotic Mine Roadway Deformation Measurement
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 
 ## What is CSDA?
 
-Comparing two independently mapped LiDAR scans of an underground mine roadway is rarely straightforward: registration drifts along long, featureless straight reaches, gait disturbances and trajectory drift shift the cross-section frame, and parked or relocated equipment alters the visible wall. **CSDA** (Cross-Sectional Difference Attribution) aligns gravity-constrained cross-section slices along the roadway, separates true rock deformation from frame drift and local objects using mirrored angular sector pairs and masked vertical-drift smoothing, assigns GUM-based single-side measurement uncertainty, and withholds readings when correspondence or wall visibility is insufficient.
+Comparing two independently mapped LiDAR scans of an underground mine roadway is rarely straightforward: registration drifts along long, featureless straight reaches, motion and gait disturbances and trajectory drift shift the cross-section frame, and parked or relocated equipment alters the visible wall. Taking only two 3-D point clouds as input across mobile inspection platforms, **CSDA** (Cross-Sectional Difference Attribution) aligns gravity-constrained cross-section slices along the roadway, separates true rock deformation from frame drift and local objects using mirrored angular sector pairs and masked vertical-drift smoothing, assigns GUM-based single-side measurement uncertainty, and withholds readings when correspondence or wall visibility is insufficient.
 
 ## Highlights
 
