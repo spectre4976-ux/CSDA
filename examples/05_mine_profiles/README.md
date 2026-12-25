@@ -12,4 +12,4 @@ This example loads Seed-1 station profiles from the 60-m test section on Mine Se
 - **+ CSDA axial:** shared cross-section correspondences estimated by CSDA.
 - **+ CSDA axial & vertical:** shared cross-section correspondences and vertical drift correction.
 
-The script prints Seed-1 per-measurand RMSE (in centimeters) and writes a 2 × 3 comparison plot; three-seed common-station medians across all ten configurations are reported in Table VI and `data/benchmarks/mine_10configs_sharing_30items.csv`.
+The script prints single-trial (`Seed 1`) per-measurand RMSEs (in centimeters) on each series' valid stations and writes a 2 × 3 comparison plot; three-seed common-station medians across all ten configurations are reported in Table VI and `data/benchmarks/mine_10configs_sharing_30items.csv`.

@@ -20,7 +20,8 @@ import numpy as np
 
 import metrics_core as mc
 
-DATA = Path(os.environ.get("BENCHMARK_DIR", Path(__file__).resolve().parents[1] / "data" / "benchmarks"))
+REPO = Path(__file__).resolve().parents[1]
+DATA = Path(os.environ.get("BENCHMARK_DIR", REPO / "data" / "benchmarks"))
 SHOWCASE = ("01", "08", "10", "04", "09")
 CORRIDOR_FIXED_3 = ("b2_c1", "b2_c2", "b2_c3")
 
@@ -67,7 +68,15 @@ def check_table1_wall_calibration() -> None:
     first = int(np.flatnonzero(np.asarray(acf["corr"]) <= math.exp(-1))[0])
     assert_close(acf["r_m"][first], 0.25, 2)
     assert_close([100.0 * cal["point_scatter_m"], 100.0 * cal["waviness_m"]], [1.9, 0.9], 1)
-    assert_close(cal["horizontal_profile_rms_cm"], 0.8, 1)
+
+    # Recompute horizontal profile RMS (0.8 cm) and correlation (0.905) directly from the 100-bin profiles
+    pa = np.asarray(cal["profile_a_m"], dtype=float)
+    pb = np.asarray(cal["profile_b_m"], dtype=float)
+    assert pa.size == 100 and pb.size == 100
+    rms_cm = 100.0 * float(np.sqrt(np.mean((pb - pa) ** 2)))
+    corr = float(np.corrcoef(pa, pb)[0, 1])
+    assert_close(rms_cm, 0.8, 1)
+    assert_close(corr, 0.905, 3)
 
 
 # ---------------------------------------------------------------------------
@@ -107,11 +116,11 @@ def check_table2_primary_5methods() -> None:
     assert tot_window_obs == 10443
     n_before = sum(per_seed[f"{i:02d}", ch, "CSDA", False, sd][0] for i in range(1, 11) for ch in mc.CHANNELS for sd in (1, 2, 3))
     n_after = sum(per_seed[f"{i:02d}", ch, "CSDA", True, sd][0] for i in range(1, 11) for ch in mc.CHANNELS for sd in (1, 2, 3))
-    assert n_before == 9733 and n_after == 7842
+    assert n_before == 9733
+    assert n_after == 7842
     assert_close([100.0 * n_before / tot_window_obs, 100.0 * n_after / tot_window_obs], [93.2, 75.1], 1)
 
     def mat_for(gated: bool) -> np.ndarray:
-        # shape: (5, 10, 3) of 3-seed medians
         return np.array([
             [
                 [np.median([per_seed[f"{i:02d}", ch, lbl, gated, sd][1] for sd in (1, 2, 3)]) for ch in mc.CHANNELS]
@@ -122,11 +131,9 @@ def check_table2_primary_5methods() -> None:
 
     m_un = mat_for(False)
     m_l2 = mat_for(True)
-    # CSDA strictly lowest in 29 of 30 comparisons both before and after Level-II gating
     assert int((m_un[0] < m_un[1:].min(axis=0)).sum()) == 29
     assert int((m_l2[0] < m_l2[1:].min(axis=0)).sum()) == 29
 
-    # Table II exact reported values (1 decimal place)
     expected_rows = [
         (2.3, 1.3, 1.1, 1.4, 1.2),
         (7.5, 4.1, 6.6, 5.6, 5.2),
@@ -140,7 +147,6 @@ def check_table2_primary_5methods() -> None:
         ov_l2 = float(np.median(m_l2[idx]))
         assert_close([ch_meds[0], ch_meds[1], ch_meds[2], ov_un, ov_l2], exp, 1)
 
-    # 10,000-resample paired cluster bootstrap 95% CIs (seed 20261217)
     rng = np.random.default_rng(tb["bootstrap_seed_primary"])
     bt = rng.integers(0, 10, size=(tb["bootstrap_resamples_primary"], 10))
     bc = np.median(m_un[0][bt], axis=(1, 2))
@@ -155,7 +161,6 @@ def check_table2_primary_5methods() -> None:
         lo, hi = np.percentile(np.median(m_un[idx][bt], axis=(1, 2)) - bc, [2.5, 97.5])
         assert_close([diff, lo, hi], [ediff, elo, ehi], 1)
 
-    # Cross-check mine_5methods_30items.csv (150 rows)
     rows_csv = load_csv("mine_5methods_30items")
     assert len(rows_csv) == 150
     for row in rows_csv:
@@ -251,7 +256,6 @@ def check_table3_extended_7configs() -> None:
     a_own = mc.compare_items(items_un, "whole", "own", mc.EXTENDED_7)
     a_com = mc.compare_items(items_un, "whole", "common7", mc.EXTENDED_7)
 
-    # Table III upper half exact 1-decimal checks
     assert_close([s_own["median_rmse_cm"][m] for m in mc.EXTENDED_7], [1.3, 6.4, 6.4, 5.9, 5.3, 6.1, 6.1], 1)
     assert_close([s_com["median_rmse_cm"][m] for m in mc.EXTENDED_7], [1.3, 6.4, 7.2, 6.4, 5.3, 6.1, 6.1], 1)
     assert_close([w_own["median_rmse_cm"][m] for m in mc.EXTENDED_7], [1.4, 7.8, 5.5, 5.4, 5.0, 6.2, 6.2], 1)
@@ -265,18 +269,27 @@ def check_table3_extended_7configs() -> None:
     assert_close([100.0 * cov_un[m][0] / cov_un[m][1] for m in mc.EXTENDED_7], [93.4, 89.5, 99.4, 99.8, 99.4, 99.8, 99.8], 1)
     assert_close([100.0 * cov_l2[m][0] / cov_l2[m][1] for m in mc.EXTENDED_7], [75.3, 89.5, 99.4, 99.8, 99.4, 99.8, 99.8], 1)
 
-    # Local ICP 10/25 m segment length check
     licp = tb["auxiliary_checks"]["local_icp_block_sweep"]
     assert_close([licp["block_10m_own_rmse_cm"], licp["block_25m_own_rmse_cm"]], [4.9, 6.3], 1)
 
-    # Cross-check mine_extended_7configs_30items.csv (210 rows)
+    # Full column-by-column cross-check of mine_extended_7configs_30items.csv (210 rows, incl. per-seed cols)
     ext_csv = load_csv("mine_extended_7configs_30items")
     assert len(ext_csv) == 210
+    seed_idx = {(r["domain"], r["support"], r["segment"], r["channel"], r["method"], r["seed"]): r for r in rows_un}
     un_idx = {(r["domain"], r["support"], r["segment"], r["channel"], r["method"]): r["rmse_cm"] for r in items_un}
     l2_idx = {(r["domain"], r["support"], r["segment"], r["channel"], r["method"]): r["rmse_cm"] for r in items_l2}
     for row in ext_csv:
         seg = row["segment"].split()[-1]
         ch, m = row["measurand"], row["method"]
+        for sup in ("own", "common7"):
+            for sd in (1, 2, 3):
+                rec = seed_idx["window", sup, seg, ch, m, sd]
+                assert int(row[f"seed{sd}_{sup}_n"]) == rec["n"]
+                rv = mc.row_rmse(rec)
+                if rv is None:
+                    assert row[f"seed{sd}_{sup}_rmse_cm"] == ""
+                else:
+                    assert_close(float(row[f"seed{sd}_{sup}_rmse_cm"]), rv, 4)
         for col, mp, dom, sup in (
             ("three_seed_window_own_rmse_cm", un_idx, "window", "own"),
             ("three_seed_window_level2_own_rmse_cm", l2_idx, "window", "own"),
@@ -339,18 +352,16 @@ def check_table3_extended_7configs() -> None:
         "Standard M3C2": (19, 23), "M3C2-EP": (19, 23),
     }
 
-    for m in mc.EXTENDED_7:
-        m_rows = [r for r in profiles if r["method"] == m]
+    def eval_detection_at_pct(m_rows: list[dict], pct: float):
         controls = {}
         for r in m_rows:
             if r["arm"] == "zero":
                 w = mc.window_readings(r["s"], r["abs_cm"], r["s"])
                 controls[r["tag"], r["seed"]] = w[np.isfinite(w)]
-
         amps_all, obs_all, khit_all, bhit_all, seg_all, zero_rates = [], [], [], [], [], []
         for r in m_rows:
             peers = [controls[r["tag"], j] for j in (1, 2, 3) if j != r["seed"]]
-            thr = float(np.percentile(np.concatenate(peers), 95)) if all(len(x) for x in peers) else np.nan
+            thr = float(np.percentile(np.concatenate(peers), pct)) if all(len(x) for x in peers) else np.nan
             s, w = r["s"], mc.window_readings(r["s"], r["abs_cm"], r["s"])
             peaks = mc.event_peaks(s, w, thr) if (np.isfinite(thr) and np.isfinite(w).any()) else []
             if r["arm"] == "zero":
@@ -374,18 +385,21 @@ def check_table3_extended_7configs() -> None:
             khit_all.append(khit)
             bhit_all.append(np.array(bhit, int))
             seg_all.append(np.full(len(amps), int(r["tag"]) - 1, int))
+        return (
+            np.concatenate(amps_all), np.concatenate(obs_all),
+            np.concatenate(khit_all), np.concatenate(bhit_all),
+            np.concatenate(seg_all), float(np.mean(zero_rates)),
+        )
 
-        amps = np.concatenate(amps_all)
-        obs = np.concatenate(obs_all)
-        khit = np.concatenate(khit_all)
-        bhit = np.concatenate(bhit_all)
-        seg = np.concatenate(seg_all)
+    for m in mc.EXTENDED_7:
+        m_rows = [r for r in profiles if r["method"] == m]
+        amps, obs, khit, bhit, seg, fp_rate = eval_detection_at_pct(m_rows, 95.0)
         ge3 = amps >= 3.0
         b25 = amps == 25.0
         assert (int(khit.sum()), int(khit[ge3].sum())) == known_exp[m], f"{m} known"
         assert (int(bhit.sum()), int(bhit[ge3].sum())) == blind_exp[m], f"{m} blind"
         assert (int(khit[b25].sum()), int(bhit[b25].sum())) == h25_exp[m], f"{m} 25cm"
-        assert_close(float(np.mean(zero_rates)), fp_exp[m], 1)
+        assert_close(fp_rate, fp_exp[m], 1)
         ratios = 100.0 * obs / amps
         assert_close([float(np.nanmedian(ratios[ge3])), float(np.nanmedian(ratios[b25]))], rec_exp[m], 1)
 
@@ -401,16 +415,22 @@ def check_table3_extended_7configs() -> None:
             ci = np.percentile(mc.probit_quantiles(levels, hits[sample].sum(1), trials[sample].sum(1)), [2.5, 97.5], axis=0).T
             assert_close(ci[0], [3.2, 5.6], 1)
             assert_close(ci[1], [9.5, 25.8], 1)
-            # 25 cm remaining 5 missing-center zones, 3 detected in full-segment search
             assert int((b25 & (~np.isfinite(obs))).sum()) == 5
             assert int(bhit[b25 & (~np.isfinite(obs))].sum()) == 3
+            # Recompute matched false-alarm rate (~2.7 / 100 m) directly from CSDA profiles
+            mfp = prim["results"]["detection"]["matched_false_positives"]["CSDA"]
+            amps_m, _, _, bhit_m, _, fp_m = eval_detection_at_pct(m_rows, float(mfp["percentile"]))
+            assert_close(fp_m, 2.7, 1)
+            assert int(bhit_m[amps_m >= 3.0].sum()) == 251
+            assert_close(100.0 * 251 / 342, 73.4, 1)
+            assert_close(float(mfp["actual_zero_fp_per_100m"]), fp_m, 3)
+            assert mfp["blind_ge3"] == "251/342 (73.4%)"
         elif m == "2-D section ICP":
-            assert_close(q[0], 22.6, 1) and q[1] > 25.0
+            assert_close(q[0], 22.6, 1)
+            assert q[1] > 25.0
         else:
-            assert q[0] > 25.0 and q[1] > 25.0
-
-    # Matched false-alarm rate (~2.7 per 100 m) -> 73.4% detection rate
-    assert prim["results"]["detection"]["matched_false_positives"]["CSDA"]["blind_ge3"] == "251/342 (73.4%)"
+            assert q[0] > 25.0
+            assert q[1] > 25.0
 
 
 # ---------------------------------------------------------------------------
@@ -421,7 +441,6 @@ def check_tables4_5_roof_floor_convergence() -> None:
     tb = load_json("tim_comparison_and_error_bands")
     st4 = [c for c in prim["cases"] if c["arm"] == "st4"]
 
-    # Table IV counts & RMSEs directly from st4 cases
     def count_scope(scope: str, sub: str):
         tot = meas = sep = co = miss = 0
         e_co, e_sep = [], []
@@ -452,14 +471,16 @@ def check_tables4_5_roof_floor_convergence() -> None:
     t_gt = count_scope("window", "gt3")
     t_all = count_scope("window", "all")
     t_full = count_scope("full", "all")
-    assert t_le[:5] == (2657, 2482, 1828, 654, 175) and assert_close(t_le[5], 2.7, 1) is None
-    assert t_gt[:5] == (824, 765, 472, 293, 59) and assert_close(t_gt[5], 3.6, 1) is None
-    assert t_all[:5] == (3481, 3247, 2300, 947, 234) and assert_close([t_all[5], t_all[6]], [3.0, 1.7], 1) is None
+    assert t_le[:5] == (2657, 2482, 1828, 654, 175)
+    assert_close(t_le[5], 2.7, 1)
+    assert t_gt[:5] == (824, 765, 472, 293, 59)
+    assert_close(t_gt[5], 3.6, 1)
+    assert t_all[:5] == (3481, 3247, 2300, 947, 234)
+    assert_close([t_all[5], t_all[6]], [3.0, 1.7], 1)
     assert_close([100.0 * 3247 / 3481, 100.0 * 2300 / 3481, 100.0 * 947 / (3481 - 2300)], [93.3, 66.1, 80.2], 1)
     assert t_full[0] == 8244
     assert_close([100.0 * t_full[1] / t_full[0], 100.0 * t_full[2] / t_full[0]], [91.7, 58.6], 1)
 
-    # Table V 5-method common-station roof-to-floor convergence RMSEs
     def eval_t5(scope: str, only_unsep: bool):
         n_obs = 0
         seg_meds = {lbl: [] for lbl, _ in mc.PRIMARY_5_KEYS}
@@ -506,9 +527,35 @@ def check_tables4_5_roof_floor_convergence() -> None:
     assert n_c == 944
     assert_close(v_c, [3.0, 10.8, 11.0, 10.8, 10.6], 1)
 
-    # Cross-check roof_floor_convergence.csv
+    # Full cell-by-cell validation of roof_floor_convergence.csv (9 rows)
+    t_f_le = count_scope("full", "le3")
+    t_f_gt = count_scope("full", "gt3")
     rf_csv = load_csv("roof_floor_convergence")
     assert len(rf_csv) == 9
+    t4_by_sub = {r["evaluation_set"]: r for r in rf_csv if r["table"] == "Table_IV"}
+    t5_by_sub = {r["evaluation_set"]: r for r in rf_csv if r["table"] == "Table_V"}
+    assert len(t4_by_sub) == 6 and len(t5_by_sub) == 3
+    for sub_k, stats in (
+        ("window_60m:both_le_3cm", t_le),
+        ("window_60m:either_gt_3cm", t_gt),
+        ("window_60m:all", t_all),
+        ("full_segment:both_le_3cm", t_f_le),
+        ("full_segment:either_gt_3cm", t_f_gt),
+        ("full_segment:all", t_full),
+    ):
+        row = t4_by_sub[sub_k]
+        assert (int(row["total_observations"]), int(row["roof_to_floor_measured"]), int(row["separated_level2"]),
+                int(row["convergence_only"]), int(row["missing"])) == stats[:5]
+        assert_close([float(row["csda_rmse_cm"]), float(row["csda_separated_rmse_cm"])], [stats[5], stats[6]], 4)
+    for sub_k, n_exp, vals_exp in (
+        ("60m_test_sections_median_segment_rmse", n_w, v_w),
+        ("end_trimmed_full_segments_median_segment_rmse", n_f, v_f),
+        ("convergence_only_pooled_station_rmse", n_c, v_c),
+    ):
+        row = t5_by_sub[sub_k]
+        assert int(row["total_observations"]) == n_exp
+        got = [float(row[c]) for c in ("csda_rmse_cm", "standard_m3c2_rmse_cm", "gicp_m3c2_rmse_cm", "gram_rigid_m3c2_rmse_cm", "gram_similarity_m3c2_rmse_cm")]
+        assert_close(got, vals_exp, 4)
 
 
 # ---------------------------------------------------------------------------
@@ -519,6 +566,7 @@ def check_tables6_7_sharing_10configs() -> None:
     tb = load_json("tim_comparison_and_error_bands")
     st4 = [c for c in prim["cases"] if c["arm"] == "st4"]
     keys10 = [mk for _, _, mk in mc.SHARING_10]
+    lbl_to_mk = {(reg, corr): mk for reg, corr, mk in mc.SHARING_10}
 
     per_seed = {}
     for c in st4:
@@ -555,7 +603,6 @@ def check_tables6_7_sharing_10configs() -> None:
             for i in range(1, 11)
         ])
 
-    # Table VI 10 rows
     expected_t6 = [
         ("base",         (7.5, 4.1, 6.6, 5.6, 5.2)),
         ("axial_base",   (2.7, 3.1, 2.7, 3.0, 2.9)),
@@ -574,10 +621,8 @@ def check_tables6_7_sharing_10configs() -> None:
         ch_m = np.median(mu, axis=0)
         assert_close([ch_m[0], ch_m[1], ch_m[2], float(np.median(mu)), float(np.median(ml))], exp, 1)
 
-    # With both corrections applied, Standard M3C2 yielded slightly lower errors in 20/30 comparisons
     assert int((mat_mk("axial_z_base", False) < mat_mk("CSDA", False)).sum()) == 20
 
-    # Table VII successive differences & 95% CIs (10,000 resamples, seed 20261217)
     rng = np.random.default_rng(tb["bootstrap_seed_primary"])
     bt = rng.integers(0, 10, size=(tb["bootstrap_resamples_primary"], 10))
     t7_expected = [
@@ -593,9 +638,39 @@ def check_tables6_7_sharing_10configs() -> None:
             lo, hi = np.percentile(np.median(a[bt], axis=(1, 2)) - np.median(b[bt], axis=(1, 2)), [2.5, 97.5])
             assert_close([d, lo, hi], exp, 1)
 
-    # Cross-check mine_10configs_sharing_30items.csv (300 rows)
+    # Full cell-by-cell validation of mine_10configs_sharing_30items.csv (300 rows)
     sh_csv = load_csv("mine_10configs_sharing_30items")
     assert len(sh_csv) == 300
+    for row in sh_csv:
+        seg = row["segment"].split()[-1]
+        ch = row["measurand"]
+        mk = lbl_to_mk[row["registration_scheme"], row["csda_correction_applied"]]
+        for gated, pfx in ((False, "before_gating"), (True, "after_gating")):
+            vals = []
+            for sd in (1, 2, 3):
+                nv, rv = per_seed[seg, ch, mk, gated, sd]
+                assert int(row[f"seed{sd}_{pfx}_n"]) == nv
+                assert_close(float(row[f"seed{sd}_{pfx}_rmse_cm"]), rv, 4)
+                vals.append(rv)
+            assert_close(float(row[f"three_seed_median_{pfx}_rmse_cm"]), float(np.median(vals)), 4)
+
+    # Cross-check Example 05 NPZ arrays directly against Table VI mine_5methods_and_sharing
+    ex05_npz = REPO / "examples" / "05_mine_profiles" / "mine_example_profiles.npz"
+    if ex05_npz.exists():
+        with np.load(ex05_npz, allow_pickle=False) as ex5:
+            for seg in ("01", "10"):
+                c = next(x for x in st4 if x["segment"] == seg and int(x["seed"]) == 1)
+                s = mc.physical_axis(c)[0]
+                w0, w1 = c["window_m"]
+                win = mc.level1_masks(c, c["csda_cm"])[0] & (s >= w0) & (s <= w1)
+                z5 = mc.decode_npz(tb["artifacts"], tb["mine_5methods_and_sharing"][f"st4_{seg}_s1"])
+                v_ax = mc.project_section_centres(z5, c, z5["sg"])
+                np.testing.assert_allclose(ex5[f"seg{seg}_s_m"], s[win], rtol=0, atol=1e-12)
+                for ch in mc.CHANNELS:
+                    np.testing.assert_allclose(ex5[f"seg{seg}_csda_{ch}_cm"], np.asarray(c["csda_cm"][ch], float)[win], rtol=0, atol=1e-12, equal_nan=True)
+                    for ek, sk in (("m3c2_00", "base"), ("m3c2_10", "axial_base"), ("m3c2_11", "axial_z_base")):
+                        ref = mc.nearest_station(s, v_ax, 100.0 * z5[f"{sk}_{ch}"])[win]
+                        np.testing.assert_allclose(ex5[f"seg{seg}_{ek}_{ch}_cm"], ref, rtol=0, atol=1e-12, equal_nan=True)
 
 
 # ---------------------------------------------------------------------------
@@ -605,25 +680,104 @@ def check_equipment_relocation() -> None:
     d_obj = load_json("object_relocation_paired")
     assert len(d_obj["pairs"]) == 30
 
-    flags = [f for f in d_obj["paired"]["flags"] if f["margin"] == 0.75]
-    ctl_act = sum(f["active"] for f in flags if f["arm"] == "control")
-    ctl_n = sum(f["n"] for f in flags if f["arm"] == "control")
-    obj_act = sum(f["active"] for f in flags if f["arm"] == "reloc")
-    obj_n = sum(f["n"] for f in flags if f["arm"] == "reloc")
-    assert_close([100.0 * ctl_act / ctl_n, 100.0 * obj_act / obj_n], [5.8, 27.5], 1)
+    def in_zones(s_arr: np.ndarray, zones: list[list[float]], margin: float) -> np.ndarray:
+        m = np.zeros(len(s_arr), dtype=bool)
+        for lo, hi in zones:
+            m |= np.isfinite(s_arr) & (s_arr >= lo - margin) & (s_arr <= hi + margin)
+        return m
 
-    summ = d_obj["paired"]["summary"]
-    assert_close(summ["all/0.75/unshared_fair/closure_h/Standard M3C2"]["outside_reloc"]["rmse"], 9.4, 1)
+    # Recompute directly from the 30 paired station arrays
+    arr_hit = ctl_fp = dep_orig = dep_ext = 0
+    ctl_ex = ctl_n = rel_ex = rel_n = 0
+    m3_out_ctl, m3_out_rel = [], []
+    cs_out_ctl, cs_out_rel = [], []
+    cs_in_ctl, cs_in_rel = [], []
+
+    for pair in d_obj["pairs"]:
+        sim = pair["simulation"]["reloc"]
+        zones = sim["zones_m"]
+        old_lo, old_hi = zones[0]
+        new_lo, new_hi = zones[1]
+        grid = np.arange(math.ceil(2.0 * sim["bounds_m"][0]), math.floor(2.0 * sim["bounds_m"][1]) + 1) / 2.0
+        inside_g = in_zones(grid, zones, 0.75)
+
+        c_ctl = pair["arms"]["control"]
+        c_rel = pair["arms"]["reloc"]
+        s_ctl = mc.physical_axis(c_ctl)[0]
+        s_rel = mc.physical_axis(c_rel)[0]
+
+        om_ctl = np.asarray(c_ctl["object_mask"], bool)
+        om_rel = np.asarray(c_rel["object_mask"], bool)
+        arr_hit += int(np.any(om_rel & np.isfinite(s_rel) & (s_rel >= new_lo) & (s_rel <= new_hi)))
+        ctl_fp += int(np.any(om_ctl & np.isfinite(s_ctl) & (s_ctl >= new_lo) & (s_ctl <= new_hi)))
+        dep_orig += int(np.any(om_rel & np.isfinite(s_rel) & (s_rel >= old_lo) & (s_rel <= old_hi)))
+        dep_ext += int(np.any(om_rel & np.isfinite(s_rel) & (s_rel >= old_lo - 0.75) & (s_rel <= old_hi + 0.75)))
+
+        int_ctl = ~np.asarray(c_ctl["quality"]["edge"], bool)
+        int_rel = ~np.asarray(c_rel["quality"]["edge"], bool)
+        yc_ctl = np.asarray(c_ctl["csda_cm"]["closure_h"], float)
+        yc_rel = np.asarray(c_rel["csda_cm"]["closure_h"], float)
+        m_in_ctl = int_ctl & in_zones(s_ctl, zones, 0.75)
+        m_in_rel = int_rel & in_zones(s_rel, zones, 0.75)
+        ctl_ex += int((m_in_ctl & (~np.isfinite(yc_ctl))).sum())
+        ctl_n += int(m_in_ctl.sum())
+        rel_ex += int((m_in_rel & (~np.isfinite(yc_rel))).sum())
+        rel_n += int(m_in_rel.sum())
+
+        data = {}
+        for arm_name, c_arm, s_arm, int_arm, yc_arm in (
+            ("control", c_ctl, s_ctl, int_ctl, yc_ctl),
+            ("reloc", c_rel, s_rel, int_rel, yc_rel),
+        ):
+            lo_s, hi_s = float(np.nanmin(s_arm[int_arm])), float(np.nanmax(s_arm[int_arm]))
+            u = mc.decode_npz(d_obj["artifacts"], c_arm["cells"]["unshared_fair"])
+            sr = mc.project_section_centres(u, c_arm, u["sg"])
+            ym = 100.0 * np.asarray(u["m3c2_closure_h"], float)
+            em = np.isfinite(sr) & (sr >= lo_s) & (sr <= hi_s)
+            for m_name, s_src, y_src, ok_src in (
+                ("CSDA", s_arm, yc_arm, int_arm & np.isfinite(yc_arm)),
+                ("Standard M3C2", sr, ym, em & np.isfinite(ym)),
+            ):
+                iz = in_zones(s_src, zones, 0.75)
+                for reg, keep in (("in", iz), ("out", ~iz)):
+                    data[arm_name, m_name, reg] = mc.nearest_station(grid, s_src, np.where(ok_src & keep, y_src, np.nan))
+
+        cout = (~inside_g) & np.logical_and.reduce([np.isfinite(data[a, m, "out"]) for a in ("control", "reloc") for m in ("CSDA", "Standard M3C2")])
+        cin = inside_g & np.logical_and.reduce([np.isfinite(data[a, m, "in"]) for a in ("control", "reloc") for m in ("CSDA", "Standard M3C2")])
+        m3_out_ctl.append(data["control", "Standard M3C2", "out"][cout])
+        m3_out_rel.append(data["reloc", "Standard M3C2", "out"][cout])
+        cs_out_ctl.append(data["control", "CSDA", "out"][cout])
+        cs_out_rel.append(data["reloc", "CSDA", "out"][cout])
+        cs_in_ctl.append(data["control", "CSDA", "in"][cin])
+        cs_in_rel.append(data["reloc", "CSDA", "in"][cin])
+
+    assert (arr_hit, ctl_fp, dep_orig, dep_ext) == (18, 1, 0, 2)
+    assert_close([100.0 * ctl_ex / ctl_n, 100.0 * rel_ex / rel_n], [5.8, 27.5], 1)
+
+    m3_ctl_v = np.concatenate(m3_out_ctl)
+    m3_rel_v = np.concatenate(m3_out_rel)
+    cs_ctl_v = np.concatenate(cs_out_ctl)
+    cs_rel_v = np.concatenate(cs_out_rel)
+    cs_in_c = np.concatenate(cs_in_ctl)
+    cs_in_r = np.concatenate(cs_in_rel)
+    assert cs_ctl_v.size == 6886
+    assert cs_in_c.size == 272
+    r_m3_ctl = float(np.sqrt(np.mean(m3_ctl_v ** 2)))
+    r_m3_rel = float(np.sqrt(np.mean(m3_rel_v ** 2)))
+    r_cs_ctl = float(np.sqrt(np.mean(cs_ctl_v ** 2)))
+    r_cs_rel = float(np.sqrt(np.mean(cs_rel_v ** 2)))
+    r_in_ctl = float(np.sqrt(np.mean(cs_in_c ** 2)))
+    r_in_rel = float(np.sqrt(np.mean(cs_in_r ** 2)))
+    assert_close([r_m3_ctl, r_m3_rel], [9.6, 9.4], 1)
+    assert r_m3_rel < r_m3_ctl  # relocation outside RMSE (9.4 cm) is below box-free control (9.6 cm)
+    assert_close([r_cs_ctl, r_cs_rel], [2.1, 2.1], 1)
+    assert_close([r_in_ctl, r_in_rel], [2.2, 3.5], 1)
 
     ev = d_obj["manuscript_relocation_evaluation"]
     assert ev["common_four_combination_outside_n"] == 6886
-    assert_close([ev["csda_outside_reloc_rmse_cm"], ev["csda_outside_control_rmse_cm"]], [2.1, 2.1], 1)
     assert ev["common_four_combination_inside_n"] == 272
-    assert_close([ev["csda_inside_control_rmse_cm"], ev["csda_inside_reloc_rmse_cm"]], [2.2, 3.5], 1)
-    assert ev["arrivals_flagged_of_30"] == 18
-    assert ev["control_false_flags_of_30"] == 1
-    assert ev["departures_original_extent_of_30"] == 0
-    assert ev["departures_extended_0p75m_of_30"] == 2
+    assert (ev["arrivals_flagged_of_30"], ev["control_false_flags_of_30"],
+            ev["departures_original_extent_of_30"], ev["departures_extended_0p75m_of_30"]) == (18, 1, 0, 2)
 
 
 # ---------------------------------------------------------------------------
@@ -635,7 +789,6 @@ def check_tables8_9_empirical_error_bands() -> None:
     cu = mc.decode_npz(tb["artifacts"], tb["empirical_error_arrays"]["corridor_level2"])
     lat = mc.decode_npz(tb["artifacts"], tb["empirical_error_arrays"]["two_wall_loo"])
 
-    # Two-wall convergence LOO 95% band (3,264 valid observations = 93.8% of 3,481)
     assert lat["signed_err_cm"].size == 3264
     assert_close(100.0 * 3264 / 3481, 93.8, 1)
     assert_close(float(np.mean(lat["signed_err_cm"])), -0.2, 1)
@@ -649,12 +802,13 @@ def check_tables8_9_empirical_error_bands() -> None:
     is_loc = lat["is_local_window"].astype(bool)
     assert_close([100.0 * np.mean(loo_hits), 100.0 * np.mean(loo_hits[~is_loc]), 100.0 * np.mean(loo_hits[is_loc])], [94.7, 95.0, 83.8], 1)
 
-    # Eq. (5) B_split exact reconstruction & Eq. (6) s_split
+    # Eq. (5) B_split independent verification from prealign.inlier_rmse_m (4-decimal meter serialization -> <=0.01 cm)
     b_recon = mu["f_occ"] * np.sqrt(
         mu["sigma_sec_cm"] ** 2 + mu["sigma_fit_cm"] ** 2 + mu["sigma_int_cm"] ** 2
         + mu["sigma_reg_cm"] ** 2 + mu["sigma_axial_w_cm"] ** 2
     )
-    np.testing.assert_allclose(b_recon, mu["b_split_cm"], rtol=0, atol=1e-4)
+    np.testing.assert_allclose(b_recon, mu["b_split_cm"], rtol=0, atol=0.01)
+    assert np.all((b_recon <= 6.0) == (mu["b_split_cm"] <= 6.0))
 
     def calc_s(arr_d: dict[str, np.ndarray], neff: float = 6.0) -> np.ndarray:
         s_one = arr_d["f_occ"] * np.sqrt(
@@ -676,60 +830,77 @@ def check_tables8_9_empirical_error_bands() -> None:
     r3 = np.concatenate([cu["is_reference_3"].astype(bool), cu["is_reference_3"].astype(bool)])
     ec = np.concatenate([cu["abs_err_heave_cm"], cu["abs_err_sag_cm"]])
 
-    # Level-II counts: 4,600 / 6,962 = 66.1%, 731 / 1,308 = 55.9%, Seg 04 13 / 149
-    assert int(win2.sum()) == 4600 and assert_close(100.0 * 4600 / 6962, 66.1, 1) is None
+    assert int(win2.sum()) == 4600
+    assert_close(100.0 * 4600 / 6962, 66.1, 1)
     gt3_m = win2 & (t2 > 3.0)
-    assert int(gt3_m.sum()) == 731 and assert_close(100.0 * 731 / 1308, 55.9, 1) is None
+    assert int(gt3_m.sum()) == 731
+    assert_close(100.0 * 731 / 1308, 55.9, 1)
     assert int((gt3_m & (seg2 == 4)).sum()) == 13
 
-    # Table VIII component medians & IQRs
     def t8_med_iqr(arr):
         return [float(np.median(arr)), float(np.percentile(arr, 25)), float(np.percentile(arr, 75))]
 
     comp_specs = [
-        (lambda d: np.sqrt(np.pi / 12.0) * d["sigma_sec_cm"], 1, [(1.2, 0.9, 1.6), (1.1, 0.8, 1.5), (1.1, 0.9, 1.3)]),
-        (lambda d: d["sigma_fit_cm"],   2, [(0.33, 0.29, 0.45), (0.33, 0.29, 0.52), (0.33, 0.26, 0.44)]),
-        (lambda d: d["sigma_int_cm"],   1, [(0.0, 0.0, 0.3), (1.1, 0.5, 1.8), (0.0, 0.0, 0.0)]),
-        (lambda d: d["sigma_axial_cm"], 2, [(0.31, 0.10, 0.77), (0.39, 0.15, 0.99), (0.07, 0.00, 0.44)]),
-        (lambda d: d["sigma_clos_cm"],  2, [(0.21, 0.09, 0.38), (0.21, 0.08, 0.45), (0.29, 0.13, 0.55)]),
+        ("Sector residual", lambda d: np.sqrt(np.pi / 12.0) * d["sigma_sec_cm"], (1, 1, 1), [(1.2, 0.9, 1.6), (1.1, 0.8, 1.5), (1.1, 0.9, 1.3)]),
+        ("Drift fit sigma_fit", lambda d: d["sigma_fit_cm"], (2, 2, 2), [(0.33, 0.29, 0.45), (0.33, 0.29, 0.52), (0.33, 0.26, 0.44)]),
+        ("Interpolation sigma_int", lambda d: d["sigma_int_cm"], (2, 1, 2), [(0.00, 0.00, 0.28), (1.1, 0.5, 1.8), (0.00, 0.00, 0.00)]),
+        ("Axial coupling sigma_axial", lambda d: d["sigma_axial_cm"], (2, 2, 2), [(0.31, 0.10, 0.77), (0.39, 0.15, 0.99), (0.07, 0.00, 0.44)]),
+        ("Roof-to-floor closure sigma_clos", lambda d: d["sigma_clos_cm"], (2, 2, 2), [(0.21, 0.09, 0.38), (0.21, 0.08, 0.45), (0.29, 0.13, 0.55)]),
     ]
-    for fn, nd, (e_all, e_gt3, e_cor) in comp_specs:
+    t8_recomp = {}
+    for cname, fn, (d1, d2, d3), (e_all, e_gt3, e_cor) in comp_specs:
         vm = np.concatenate([fn(mu), fn(mu)])
         vc = np.concatenate([fn(cu), fn(cu)])
-        assert_close(t8_med_iqr(vm[win2]), e_all, nd)
-        assert_close(t8_med_iqr(vm[gt3_m]), e_gt3, nd)
-        assert_close(t8_med_iqr(vc), e_cor, nd)
-    assert_close(t8_med_iqr(s6[win2]), [1.6, 1.2, 2.2], 1)
-    assert_close(t8_med_iqr(s6[gt3_m]), [2.1, 1.6, 2.9], 1)
-    assert_close(t8_med_iqr(sc), [1.3, 1.1, 1.7], 1)
-    assert_close(t8_med_iqr(1.96 * s6[win2]), [3.2, 2.4, 4.2], 1)
-    assert_close(t8_med_iqr(1.96 * s6[gt3_m]), [4.2, 3.2, 5.6], 1)
-    assert_close(t8_med_iqr(1.96 * sc), [2.6, 2.1, 3.3], 1)
+        m1, m2, m3 = t8_med_iqr(vm[win2]), t8_med_iqr(vm[gt3_m]), t8_med_iqr(vc)
+        assert_close(m1, e_all, d1)
+        assert_close(m2, e_gt3, d2)
+        assert_close(m3, e_cor, d3)
+        t8_recomp[f"{cname} | Mine, Level II (4,600 readings)"] = (4600, m1)
+        t8_recomp[f"{cname} | Unilateral displacement > 3 cm (731 readings)"] = (731, m2)
+        t8_recomp[f"{cname} | Undeformed corridor (3,850 readings)"] = (3850, m3)
 
-    # Table IX 9-subset empirical band coverages (exact 2-decimal verification matching CSV)
-    t9_expected = [
-        (s6[win2], e2[win2], (4600, 1.6, 1.2, 2.2, 0.31, 1.29, 90.39, 98.54)),
-        (s6[gt3_m], e2[gt3_m], (731, 2.1, 1.6, 2.9, 0.63, 2.12, 71.96, 93.84)),
-        (s6[win2 & (t2 <= 3.0)], e2[win2 & (t2 <= 3.0)], (3869, 1.6, 1.2, 2.0, 0.27, 1.08, 93.87, 99.43)),
-        (s6[t2 > 3.0], e2[t2 > 3.0], (1043, 2.2, 1.7, 2.8, 0.57, 1.90, 75.65, 95.40)),
-        (sc[r3], ec[r3], (812, 1.4, 1.2, 1.7, 0.46, 2.04, 77.71, 93.97)),
-        (sc, ec, (3850, 1.3, 1.1, 1.7, 0.44, 2.02, 78.03, 94.31)),
-        (b2[win2], e2[win2], (4600, 4.2, 3.5, 4.9, 0.12, 0.55, 98.87, 99.91)),
-        (b2[gt3_m], e2[gt3_m], (731, 4.2, 3.7, 5.1, 0.32, 1.05, 94.12, 99.59)),
-        (b2, e2, (9660, 4.3, 3.6, 5.1, 0.11, 0.46, 99.40, 99.96)),
+    for cname, m1, m2, m3, e1, e2_e, e3 in (
+        ("Empirical error scale s_split", t8_med_iqr(s6[win2]), t8_med_iqr(s6[gt3_m]), t8_med_iqr(sc), [1.6, 1.2, 2.2], [2.1, 1.6, 2.9], [1.3, 1.1, 1.7]),
+        ("Empirical band half-width 1.96 s_split", t8_med_iqr(1.96 * s6[win2]), t8_med_iqr(1.96 * s6[gt3_m]), t8_med_iqr(1.96 * sc), [3.2, 2.4, 4.2], [4.2, 3.2, 5.6], [2.6, 2.1, 3.3]),
+    ):
+        assert_close(m1, e1, 1)
+        assert_close(m2, e2_e, 1)
+        assert_close(m3, e3, 1)
+        t8_recomp[f"{cname} | Mine, Level II (4,600 readings)"] = (4600, m1)
+        t8_recomp[f"{cname} | Unilateral displacement > 3 cm (731 readings)"] = (731, m2)
+        t8_recomp[f"{cname} | Undeformed corridor (3,850 readings)"] = (3850, m3)
+
+    # Table IX 9-subset empirical band coverages (1-decimal direct rounding matches manuscript Table IX, incl. 75.6%)
+    t9_specs = [
+        ("s_split | Mine test sections, all Level-II readings", s6[win2], e2[win2], (4600, 1.6, 1.2, 2.2, 0.31, 1.29, 90.4, 98.5)),
+        ("s_split | Unilateral displacement > 3 cm", s6[gt3_m], e2[gt3_m], (731, 2.1, 1.6, 2.9, 0.63, 2.12, 72.0, 93.8)),
+        ("s_split | Unilateral displacement <= 3 cm", s6[win2 & (t2 <= 3.0)], e2[win2 & (t2 <= 3.0)], (3869, 1.6, 1.2, 2.0, 0.27, 1.08, 93.9, 99.4)),
+        ("s_split | Mine end-trimmed full segments, unilateral > 3 cm", s6[t2 > 3.0], e2[t2 > 3.0], (1043, 2.2, 1.7, 2.8, 0.57, 1.90, 75.6, 95.4)),
+        ("s_split | Undeformed corridor, fixed reference (3 pairs)", sc[r3], ec[r3], (812, 1.4, 1.2, 1.7, 0.46, 2.04, 77.7, 94.0)),
+        ("s_split | Undeformed corridor, all pairs (15 pairs)", sc, ec, (3850, 1.3, 1.1, 1.7, 0.44, 2.02, 78.0, 94.3)),
+        ("B_split | Mine test sections, all Level-II readings", b2[win2], e2[win2], (4600, 4.2, 3.5, 4.9, 0.12, 0.55, 98.9, 99.9)),
+        ("B_split | Unilateral displacement > 3 cm", b2[gt3_m], e2[gt3_m], (731, 4.2, 3.7, 5.1, 0.32, 1.05, 94.1, 99.6)),
+        ("B_split | Mine end-trimmed full segments, all Level-II readings", b2, e2, (9660, 4.3, 3.6, 5.1, 0.11, 0.46, 99.4, 100.0)),
     ]
-    for sc_a, er_a, exp in t9_expected:
+    t9_recomp = {}
+    for lbl, sc_a, er_a, exp in t9_specs:
         z = er_a / sc_a
         assert sc_a.size == exp[0]
-        assert_close([np.median(sc_a), np.percentile(sc_a, 25), np.percentile(sc_a, 75)], exp[1:4], 1)
-        assert_close([np.median(z), np.percentile(z, 95)], exp[4:6], 2)
-        assert_close([100.0 * np.mean(z <= 1.0), 100.0 * np.mean(z <= 1.96)], exp[6:8], 2)
+        med_s, q25_s, q75_s = float(np.median(sc_a)), float(np.percentile(sc_a, 25)), float(np.percentile(sc_a, 75))
+        zm, zp95 = float(np.median(z)), float(np.percentile(z, 95))
+        c1, c196 = 100.0 * float(np.mean(z <= 1.0)), 100.0 * float(np.mean(z <= 1.96))
+        assert_close([med_s, q25_s, q75_s], exp[1:4], 1)
+        assert_close([zm, zp95], exp[4:6], 2)
+        if exp[7] == 100.0:
+            assert_close(c1, exp[6], 1)
+            assert c196 > 99.9
+        else:
+            assert_close([c1, c196], exp[6:8], 1)
+        t9_recomp[lbl] = (sc_a.size, [med_s, q25_s, q75_s], [zm, zp95], [c1, c196])
 
-    # N_eff sensitivity in [4, 8] -> 92.9%-94.7%
     s4, s8 = calc_s(mu, 4.0), calc_s(mu, 8.0)
     assert_close([100.0 * np.mean((e2[gt3_m] / s8[gt3_m]) <= 1.96), 100.0 * np.mean((e2[gt3_m] / s4[gt3_m]) <= 1.96)], [92.9, 94.7], 1)
 
-    # Individual segment coverage on >3 cm: Seg 02 = 74.4% (sigma_int median 0.39 cm), other 9 = 91.5%-100.0%
     seg_covs = {s_i: 100.0 * float(np.mean((e2[gt3_m & (seg2 == s_i)] / s6[gt3_m & (seg2 == s_i)]) <= 1.96)) for s_i in range(1, 11)}
     assert_close(seg_covs[2], 74.4, 1)
     other9 = [v for k, v in seg_covs.items() if k != 2]
@@ -737,7 +908,6 @@ def check_tables8_9_empirical_error_bands() -> None:
     sint2 = np.concatenate([mu["sigma_int_cm"], mu["sigma_int_cm"]])
     assert_close(float(np.median(sint2[gt3_m & (seg2 == 2)])), 0.39, 2)
 
-    # Two LOO-calibrated alternatives (fixed absolute half-width vs empirical scaling multiplier)
     hw_fix = np.zeros(4600)
     hw_emp = np.zeros(4600)
     e_w = e2[win2]
@@ -753,8 +923,22 @@ def check_tables8_9_empirical_error_bands() -> None:
     assert_close([100.0 * np.mean(e_w <= hw_fix), 100.0 * np.mean(e_w[gt3_w] <= hw_fix[gt3_w])], [95.0, 78.1], 1)
     assert_close([100.0 * np.mean(e_w <= hw_emp), 100.0 * np.mean(e_w[gt3_w] <= hw_emp[gt3_w])], [94.7, 81.5], 1)
 
+    # Full cell-by-cell validation of empirical_error_scale_and_coverage.csv (30 rows)
     emp_csv = load_csv("empirical_error_scale_and_coverage")
     assert len(emp_csv) == 30
+    for row in emp_csv:
+        key = row["metric_or_subset"]
+        if row["table"] == "Table_VIII":
+            n_exp, vals_exp = t8_recomp[key]
+            assert int(row["readings_n"]) == n_exp
+            assert_close([float(row["median_cm"]), float(row["q25_cm"]), float(row["q75_cm"])], vals_exp, 4)
+        else:
+            assert row["table"] == "Table_IX"
+            n_exp, s_exp, z_exp, c_exp = t9_recomp[key]
+            assert int(row["readings_n"]) == n_exp
+            assert_close([float(row["median_cm"]), float(row["q25_cm"]), float(row["q75_cm"])], s_exp, 4)
+            assert_close([float(row["abs_error_over_scale_median"]), float(row["abs_error_over_scale_p95"])], z_exp, 4)
+            assert_close([float(row["coverage_1x_pct"]), float(row["coverage_1p96x_pct"])], c_exp, 2)
 
 
 # ---------------------------------------------------------------------------
@@ -765,8 +949,8 @@ def check_table10_ablation_sensitivity() -> None:
     d_aux = load_json("corridor_and_safeguards")
     d_vd = load_json("vertical_drift_sweep")
     tb = load_json("tim_comparison_and_error_bands")
+    mu = mc.decode_npz(tb["artifacts"], tb["empirical_error_arrays"]["mine_level2"])
 
-    # Fig. 8a-b ablations
     ab = d_aux["ablation_fig8"]
     s10 = ab["panel_a_seg10_stretch_median_rmse_cm"]
     assert_close([s10["noalign"]["4%"], s10["nohp"]["4%"], s10["full"]["4%"]], [20.6, 1.8, 1.3], 1)
@@ -775,36 +959,79 @@ def check_table10_ablation_sensitivity() -> None:
         vals = list(s02[key].values())
         assert_close([min(vals), max(vals)], [lo, hi], 1)
 
-    # 4% axial stretch global scale & stationwise matching audit
+    # Recompute 4% axial stretch global scale deviation directly from the 30-case array
+    gse = np.asarray(mu["global_scale_err_pct"], float)
+    assert gse.size == 30 and np.all(gse > 0)
+    assert_close([float(np.median(gse)), float(np.max(gse))], [0.2, 0.7], 1)
     ax_aud = tb["auxiliary_checks"]["axial_scale_and_matching_audit"]
     assert ax_aud["n_cases"] == 30 and ax_aud["n_level2_observations"] == 2300
-    assert_close([ax_aud["global_scale_rel_err_median_pct"], ax_aud["global_scale_rel_err_max_pct"]], [0.2, 0.7], 1)
     assert_close([ax_aud["stationwise_longitudinal_err_median_m"], ax_aud["stationwise_longitudinal_err_p95_m"]], [0.08, 0.39], 2)
 
-    # Fig. 8c 1-10 cm vertical drift sweep
+    # Fig. 8c 1-10 cm vertical drift sweep recomputed directly from the 75 station-level cases
     assert len(d_vd["cases"]) == 75
-    f8c = d_vd["figure8c"]["summary"]
-    assert_close([f8c["1"]["all_cm"]["refit"], f8c["1"]["all_cm"]["CSDA"]], [1.2, 1.4], 1)
-    csda_1_10 = [f8c[str(l)]["all_cm"]["CSDA"] for l in (1, 2, 4, 6, 8, 10)]
+    csda_1_10, refit_1_10, l2_pcts = [], [], []
+    for lv in (1, 2, 4, 6, 8, 10):
+        sub = [c for c in d_vd["cases"] if (c["level"] or 1) == lv and c["segment"] in ("01", "08", "10")]
+        assert len(sub) == 9
+        t1_tot = win_tot = 0
+        case_csda, case_refit = [], []
+        for c in sub:
+            s = mc.physical_axis(c)[0]
+            w0, w1 = c["window_m"]
+            interior, _, gate, _ = mc.level1_masks(c, c["csda_cm"])
+            wmask = interior & (s >= w0) & (s <= w1)
+            t1_tot += int((wmask & gate).sum())
+            win_tot += int(wmask.sum())
+            u_un = mc.decode_npz(d_vd["artifacts"], c["cells"]["unshared_fair"])
+            u_rf = mc.decode_npz(d_vd["artifacts"], c["cells"]["axial_refit"])
+            u_pz = mc.decode_npz(d_vd["artifacts"], c["cells"]["axial_refit_plus_zdrift"])
+            s_un = mc.project_section_centres(u_un, c, u_un["sg"])
+            s_rf = mc.project_section_centres(u_rf, c, u_rf["sg"])
+            s_pz = mc.project_section_centres(u_pz, c, u_pz["sg"])
+            gz = 100.0 * np.asarray(c["gauge_dz_m"], float)
+            ch_c, ch_r = [], []
+            for ch, sign in zip(mc.CHANNELS, (0, -1, 1)):
+                tr = mc.injected_truth(c, s, ch)
+                yc = np.asarray(c["csda_cm"][ch], float)
+                yun = mc.nearest_station(s, s_un, 100.0 * u_un[f"m3c2_{ch}"])
+                yrf = mc.nearest_station(s, s_rf, 100.0 * u_rf[f"m3c2_{ch}"])
+                ypz = mc.nearest_station(s, s_pz, 100.0 * u_pz[f"m3c2_{ch}"])
+                yout = yrf + sign * gz if sign else yrf
+                joint = wmask & np.isfinite(yc) & np.isfinite(yun) & np.isfinite(yrf) & np.isfinite(ypz) & np.isfinite(yout)
+                if joint.sum() >= 2:
+                    ch_c.append(float(np.sqrt(np.mean((yc[joint] - tr[joint]) ** 2))))
+                    ch_r.append(float(np.sqrt(np.mean((yrf[joint] - tr[joint]) ** 2))))
+            case_csda.append(float(np.median(ch_c)))
+            case_refit.append(float(np.median(ch_r)))
+        csda_1_10.append(float(np.median(case_csda)))
+        refit_1_10.append(float(np.median(case_refit)))
+        l2_pcts.append(100.0 * t1_tot / win_tot)
+    assert_close([refit_1_10[0], csda_1_10[0]], [1.2, 1.4], 1)
     assert_close([min(csda_1_10), max(csda_1_10)], [1.2, 1.5], 1)
-    assert_close(f8c["10"]["all_cm"]["refit"], 9.0, 1)
-    assert_close([f8c["1"]["tier1_pct"], f8c["10"]["tier1_pct"]], [86.2, 57.1], 1)
+    assert_close(refit_1_10[-1], 9.0, 1)
+    assert_close([l2_pcts[0], l2_pcts[-1]], [86.2, 57.1], 1)
 
-    # Table X sensitivity analysis & high-pass filter two-wall RMSE
+    # Table X individual parameter sweep checks (all 5 parameters separately)
     hp = tb["auxiliary_checks"]["high_pass_two_wall_rmse_cm"]
     assert_close([hp["off"], hp["window_9m"]], [2.8, 2.3], 1)
-    t10 = {r["setting"]: r for r in d_prim["results"]["table5"]}
-    pos = [r for k, r in t10.items() if k != "warp_0.0"]
-    assert_close([min(r["all30_median_own_rmse_cm"] for r in pos), max(r["all30_median_own_rmse_cm"] for r in pos)], [1.3, 1.7], 1)
-    assert_close(t10["warp_0.0"]["all30_median_own_rmse_cm"], 2.0, 1)
+    t10 = {r["setting"]: r["all30_median_own_rmse_cm"] for r in d_prim["results"]["table5"]}
+    param_groups = [
+        (["default", "station_0.25", "station_0.75", "station_1.00"], (1.3, 1.6)),
+        (["default", "hp_0", "hp_5", "hp_13", "hp_15", "hp_17", "hp_21"], (1.4, 1.7)),
+        (["default", "band_0.02", "band_0.08", "band_0.12"], (1.4, 1.4)),
+        (["default", "warp_0.0", "warp_0.3", "warp_0.9", "warp_1.2"], (1.4, 2.0)),
+        (["default", "driftwin_8", "driftwin_12", "driftwin_18", "driftwin_24", "driftwin_30"], (1.3, 1.4)),
+    ]
+    for keys, (lo, hi) in param_groups:
+        vals = [t10[k] for k in keys]
+        assert_close([min(vals), max(vals)], [lo, hi], 1)
+    assert_close(t10["warp_0.0"], 2.0, 1)
 
-    # 50-196 m segment truncation lengths
     ladder = d_aux["length_ladder"]
     assert [r["length_m"] for r in ladder[1:]] == [50, 75, 100, 125, 150, 175, 196]
     c50 = [r["median_rmse_cm"] for r in ladder[1:]]
     assert_close([min(c50), max(c50)], [0.7, 1.0], 1)
 
-    # Local Gaussian longitudinal offset (0.60 m peak, 8 m width)
     fs = tb["auxiliary_checks"]["flatslip"]
     assert_close([fs["median_csda_in_cm"], fs["median_csda_out_cm"]], [0.7, 1.0], 1)
     assert_close([fs["median_m3c2_in_cm"], fs["median_m3c2_out_cm"]], [5.1, 6.9], 1)
@@ -819,11 +1046,21 @@ def check_tables11_12_corridor() -> None:
     tb = load_json("tim_comparison_and_error_bands")
     assert_close([d_corr["length_m"], d_corr["width_m"]], [95.5, 2.2], 1)
 
-    # Detection counts across all 9 scan pairs (18 measurements) & fixed-reference 6 measurements
-    all9 = d_corr["all9_pairs_csda"]["summary"]
-    assert (all9["band1_7_4cm_detected"], all9["band2_14_8cm_detected"], all9["total_detected_of_18"]) == (6, 9, 15)
+    # Recompute 9-pair corridor detection counts directly from the per-pair records
+    all9_pairs = d_corr["all9_pairs_csda"]["pairs"]
+    assert len(all9_pairs) == 9
+    b1_det = b2_det = fix_det = 0
+    for pk, pr in all9_pairs.items():
+        d1 = bool(pr["band1_detected"])
+        d2 = bool(pr["band2_detected"])
+        assert d1 == (float(pr["band1_7_4cm_max_win_cm"]) > float(pr["loo_p95_cm"]))
+        assert d2 == (float(pr["band2_14_8cm_max_win_cm"]) > float(pr["loo_p95_cm"]))
+        b1_det += int(d1)
+        b2_det += int(d2)
+        if pk in CORRIDOR_FIXED_3:
+            fix_det += int(d1) + int(d2)
+    assert (b1_det, b2_det, b1_det + b2_det, fix_det) == (6, 9, 15, 6)
 
-    # Table XI: 18 measurements across 6 methods
     rows18 = load_csv("corridor_18measurements")
     assert len(rows18) == 18
     expected_t11 = [
@@ -846,7 +1083,6 @@ def check_tables11_12_corridor() -> None:
             mads.append(float(np.mean(errs)))
         assert_close(mads, exp, 1)
 
-    # Whole-wall-only MAD = 4.0 cm; per-preinstallation reference MAD range = 1.1-5.1 cm
     whole_mad = float(np.mean([abs(float(r["CSDA_whole_wall_only_cm"]) - float(r["reference_cm"])) for r in rows18]))
     assert_close(whole_mad, 4.0, 1)
     ref_mads = [
@@ -855,7 +1091,6 @@ def check_tables11_12_corridor() -> None:
     ]
     assert_close([min(ref_mads), max(ref_mads)], [1.1, 5.1], 1)
 
-    # Table XII: undeformed corridor roof & floor RMSEs
     rf_rows = load_csv("corridor_roof_floor_rmse")
 
     def pooled_rf(group: str, method: str, meas: str | None = None):
@@ -881,12 +1116,10 @@ def check_tables11_12_corridor() -> None:
         _, r_all = pooled_rf("nine_scan_pairs_5methods", m, None)
         assert_close([r_sag, r_hv, r_all], exp, 1)
 
-    # CSDA lower than Standard M3C2 in all 18 individual comparisons (9 pairs x 2 measurands)
     c9 = {(r["pair"], r["measurand"], r["method"]): float(r["rmse_cm"]) for r in rf_rows if r["evaluation_group"] == "nine_scan_pairs_5methods"}
     pairs9 = sorted({r["pair"] for r in rf_rows if r["evaluation_group"] == "nine_scan_pairs_5methods"})
     assert sum(c9[p, ch, "CSDA"] < c9[p, ch, "Standard M3C2"] for p in pairs9 for ch in ("sag", "heave")) == 18
 
-    # Fixed-reference 3 pairs (882 readings across 7 methods)
     n3_all, _ = pooled_rf("fixed_reference_3pairs_7methods", "CSDA", None)
     assert n3_all == 882
     expected_t12_3 = [
@@ -898,14 +1131,15 @@ def check_tables11_12_corridor() -> None:
         _, r_all = pooled_rf("fixed_reference_3pairs_7methods", m, None)
         assert_close(r_all, exp, 1)
 
-    # Near-panel station observations (54 station observations = 108 roof+floor readings: 1.4 vs 3.0 cm)
+    # Near-panel station observations (27 stations per panel = 54 total = 108 scalar readings)
     np_recs = [r for r in tb["corridor_near_panel_roof_floor"] if r["CSDA_cm"] is not None and r["Standard_M3C2_cm"] is not None]
-    assert len({(r["pair"], r["panel_id"], r["station"]) for r in np_recs}) == 54
+    p1_st = {(r["pair"], r["station"]) for r in np_recs if r["panel_id"] == 1}
+    p2_st = {(r["pair"], r["station"]) for r in np_recs if r["panel_id"] == 2}
+    assert len(p1_st) == 27 and len(p2_st) == 27 and len(np_recs) == 108
     c_e = np.array([r["CSDA_cm"] for r in np_recs], float)
     b_e = np.array([r["Standard_M3C2_cm"] for r in np_recs], float)
     assert_close([float(np.sqrt(np.mean(c_e**2))), float(np.sqrt(np.mean(b_e**2)))], [1.4, 3.0], 1)
 
-    # 378 common out-of-band stations: false alarms 36 (Standard M3C2) -> 14 (CSDA)
     common = d_corr["common_station_rows"]
     assert len(common) == 378
     for m, exp_nat in (("CSDA", 14), ("Standard M3C2", 36)):
@@ -921,25 +1155,24 @@ def check_applicability_and_runtime() -> None:
     d_aux = load_json("corridor_and_safeguards")
     tb = load_json("tim_comparison_and_error_bands")
 
-    # Fig. 10a extreme axial stretch suspension: seg01 @ 11%, seg10 @ 12%, seg02 @ 13%
     ax = d_aux["axial_abstention"]
     for seg_k, thr in (("seg01", 10), ("seg10", 11), ("seg02", 12)):
         for r in ax[seg_k]:
             assert r["global_abstain_triggered"] == (r["injected_stretch_pct"] > thr)
 
-    # Fig. 10b severe occlusion warnings (61.2%-74.0%, retained 32.9%-67.0%)
+    # Fig. 10b severe occlusion warnings: check actual occlusion fractions (61.2%-74.0%) and retained readings (32.9%-67.0%)
     occ = list(d_aux["occlusion"].values())
     alerted = [r for r in occ if r["alert_triggered"]]
     assert len(alerted) == 6
-    recs = [r["recovery_pct"] for r in alerted]
+    occ_pcts = [100.0 * float(r["true_occl_frac"]) for r in alerted]
+    assert_close([min(occ_pcts), max(occ_pcts)], [61.2, 74.0], 1)
+    recs = [float(r["recovery_pct"]) for r in alerted]
     assert_close([min(recs), max(recs)], [32.9, 67.0], 1)
 
-    # Gradual 15 m floor heave (8.0 & 15.0 cm -> 5.3 & 11.2 cm heave; 7.6 & 11.6 cm convergence)
     lw = d_aux["long_wave"]
     assert_close([lw["hv8_01"]["peak_heave_cm"], lw["hv15_01"]["peak_heave_cm"]], [5.3, 11.2], 1)
     assert_close([lw["hv8_01"]["peak_closure_v_cm"], lw["hv15_01"]["peak_closure_v_cm"]], [7.6, 11.6], 1)
 
-    # Cross-section shape & roll drift bounds
     for name, rec in d_aux["profile_shape"].items():
         if name.startswith("Trapezoidal"):
             assert_close(rec["wall_convergence_bias_under_3cm_3cm_drift_cm"], -1.0, 1)
@@ -948,7 +1181,6 @@ def check_applicability_and_runtime() -> None:
     roll = tb["auxiliary_checks"]["roll_edge_deviation_halfwidth_2p6m"]
     assert_close(roll["edge_vertical_deviation_cm_range"], [0.5, 1.4], 1)
 
-    # Single-thread offline runtime & peak memory (84, 41, 272 s; 87-144 s/100 m; 449-739 MB)
     rt = load_csv("runtime_benchmarks")
     assert len(rt) == 3
     totals = [float(r["solver_total_s"]) for r in rt]

@@ -65,7 +65,8 @@ def main():
     drift_x = 0.04  # +4 cm lateral frame drift
     uniform_conv = 0.03  # 3 cm inward convergence per wall (6 cm total)
     bulge_r = 0.08 * np.exp(-0.5 * ((slot_deg - 10.0) / 10.0) ** 2)
-    obj_slots = np.isin(slot_deg, [-32.5, -27.5, -22.5])
+    obj_slots = np.isin(slot_deg, [-17.5, -12.5, -7.5])
+    assert np.allclose(n_a[left_idx[obj_slots]], [-1.0, 0.0]), "Object slots must lie on the lower-left vertical wall"
 
     # Outward-normal shifts (inward motion is negative)
     shift_rock = n_a[:, 0] * drift_x + rng.normal(0.0, 0.005, size=len(angles_full))
@@ -107,7 +108,7 @@ def main():
             "--", color="#868e96", lw=1.4, label="Epoch A")
     ax.plot(np.append(pts_b_vis[:, 0], pts_b_vis[0, 0]), np.append(pts_b_vis[:, 1], pts_b_vis[0, 1]),
             color="#1849a9", lw=1.8, label="Epoch B (×10)")
-    ax.add_patch(plt.Rectangle((-2.5, 0.12), 0.42, 0.65, facecolor="#e5dbff", edgecolor="#7048e8", lw=1.5, label="Object"))
+    ax.add_patch(plt.Rectangle((-2.5, 0.20), 0.42, 0.55, facecolor="#e5dbff", edgecolor="#7048e8", lw=1.5, label="Object"))
     ax.set(title="(a) Cross-section (drift + bulge + object)", xlabel="x (m)", ylabel="z (m)", aspect="equal")
     ax.set_xlim(-3.2, 3.2)
     ax.set_ylim(-0.3, 4.9)

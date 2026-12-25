@@ -62,7 +62,7 @@ In geometrically degenerate mine roadways, differences between two independently
   </tr>
 </table>
 
-Interactive 3-D comparison sliders and the narrated overview video (English and Chinese) are available on the [Project Page](https://spectre4976-ux.github.io/CSDA/) ([HTML source](docs/index.html)).
+Interactive 3-D comparison sliders and the captioned overview video (English and Chinese) are available on the [Project Page](https://spectre4976-ux.github.io/CSDA/) ([HTML source](docs/index.html)).
 
 ## Quick start
 

@@ -54,7 +54,7 @@ def main():
     sag_true = 3.0 * np.exp(-0.5 * ((s - 40.0) / 2.0) ** 2)
     drift_true = 2.6 * np.sin(2.0 * np.pi * s / 130.0) + 1.4 * np.cos(2.0 * np.pi * s / 70.0) + 0.8 * np.sin(2.0 * np.pi * s / 48.0)
 
-    # Raw floor and roof readings absorb vertical drift with opposite signs (manuscript Eq. 10)
+    # Raw floor and roof readings absorb vertical drift with opposite signs (manuscript Eq. (4))
     h0 = heave_true + drift_true + rng.normal(0.0, 0.5, size=len(s))
     r0 = sag_true - drift_true + rng.normal(0.0, 0.5, size=len(s))
 
