@@ -1,4 +1,4 @@
-"""Inspect station-wise 3-channel mine profiles and 2x2 module sharing (Seed 1, Segments 01 and 10)."""
+"""Inspect station-wise three-measurand mine profiles and CSDA datum sharing (Seed 1, Segments 01 and 10)."""
 
 import argparse
 from pathlib import Path
@@ -11,10 +11,10 @@ import numpy as np
 DATA = Path(__file__).with_name("mine_example_profiles.npz")
 CHANNELS = (("closure_h", "Two-wall convergence (cm)"), ("heave", "Floor heave (cm)"), ("sag", "Roof sag (cm)"))
 SERIES = (
-    ("csda", "CSDA (autonomous)", "#1849a9", "-", 1.8),
-    ("m3c2_00", "Std M3C2 (00 unshared)", "#c92a2a", "--", 1.1),
-    ("m3c2_10", "Std M3C2 (10 axial refit)", "#d9480f", ":", 1.2),
-    ("m3c2_11", "Std M3C2 (11 dual-shared)", "#2b8a3e", "-.", 1.2),
+    ("csda", "CSDA (independent)", "#1849a9", "-", 1.8),
+    ("m3c2_00", "Std M3C2 (uncorrected)", "#c92a2a", "--", 1.1),
+    ("m3c2_10", "Std M3C2 (+ CSDA axial)", "#d9480f", ":", 1.2),
+    ("m3c2_11", "Std M3C2 (+ CSDA axial & vertical)", "#2b8a3e", "-.", 1.2),
 )
 
 

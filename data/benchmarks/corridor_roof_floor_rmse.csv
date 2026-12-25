@@ -1,0 +1,133 @@
+evaluation_group,pair,measurand,method,common_stations_n,rmse_cm,sse_cm2
+nine_scan_pairs_5methods,b1_c1,heave,CSDA,142,1.8708,496.9720
+nine_scan_pairs_5methods,b1_c1,heave,Standard M3C2,142,4.4512,2813.5342
+nine_scan_pairs_5methods,b1_c1,heave,GICP + M3C2,142,5.0942,3685.0053
+nine_scan_pairs_5methods,b1_c1,heave,GRAM rigid + M3C2,142,3.7792,2028.1473
+nine_scan_pairs_5methods,b1_c1,heave,GRAM similarity + M3C2,142,3.7685,2016.6198
+nine_scan_pairs_5methods,b1_c1,sag,CSDA,142,0.7345,76.6177
+nine_scan_pairs_5methods,b1_c1,sag,Standard M3C2,142,3.9323,2195.7522
+nine_scan_pairs_5methods,b1_c1,sag,GICP + M3C2,142,4.3856,2731.1666
+nine_scan_pairs_5methods,b1_c1,sag,GRAM rigid + M3C2,142,3.6945,1938.2164
+nine_scan_pairs_5methods,b1_c1,sag,GRAM similarity + M3C2,142,3.7273,1972.7318
+nine_scan_pairs_5methods,b1_c2,heave,CSDA,149,1.8292,498.5407
+nine_scan_pairs_5methods,b1_c2,heave,Standard M3C2,149,4.0106,2396.5934
+nine_scan_pairs_5methods,b1_c2,heave,GICP + M3C2,149,4.5041,3022.7849
+nine_scan_pairs_5methods,b1_c2,heave,GRAM rigid + M3C2,149,3.8373,2194.0550
+nine_scan_pairs_5methods,b1_c2,heave,GRAM similarity + M3C2,149,3.8659,2226.7992
+nine_scan_pairs_5methods,b1_c2,sag,CSDA,149,0.7650,87.1893
+nine_scan_pairs_5methods,b1_c2,sag,Standard M3C2,149,3.4217,1744.5335
+nine_scan_pairs_5methods,b1_c2,sag,GICP + M3C2,149,3.6541,1989.4809
+nine_scan_pairs_5methods,b1_c2,sag,GRAM rigid + M3C2,149,3.5082,1833.7838
+nine_scan_pairs_5methods,b1_c2,sag,GRAM similarity + M3C2,149,3.4897,1814.5156
+nine_scan_pairs_5methods,b1_c3,heave,CSDA,142,1.9415,535.2827
+nine_scan_pairs_5methods,b1_c3,heave,Standard M3C2,142,3.5253,1764.7741
+nine_scan_pairs_5methods,b1_c3,heave,GICP + M3C2,142,4.2362,2548.2381
+nine_scan_pairs_5methods,b1_c3,heave,GRAM rigid + M3C2,142,3.4181,1659.0309
+nine_scan_pairs_5methods,b1_c3,heave,GRAM similarity + M3C2,142,3.2722,1520.4511
+nine_scan_pairs_5methods,b1_c3,sag,CSDA,142,0.6695,63.6532
+nine_scan_pairs_5methods,b1_c3,sag,Standard M3C2,142,2.7303,1058.5768
+nine_scan_pairs_5methods,b1_c3,sag,GICP + M3C2,142,3.2032,1456.9465
+nine_scan_pairs_5methods,b1_c3,sag,GRAM rigid + M3C2,142,2.7004,1035.4664
+nine_scan_pairs_5methods,b1_c3,sag,GRAM similarity + M3C2,142,2.6885,1026.3822
+nine_scan_pairs_5methods,b2_c1,heave,CSDA,144,1.8255,479.8517
+nine_scan_pairs_5methods,b2_c1,heave,Standard M3C2,144,3.7321,2005.6816
+nine_scan_pairs_5methods,b2_c1,heave,GICP + M3C2,144,4.2854,2644.5029
+nine_scan_pairs_5methods,b2_c1,heave,GRAM rigid + M3C2,144,3.6833,1953.5577
+nine_scan_pairs_5methods,b2_c1,heave,GRAM similarity + M3C2,144,3.5060,1770.0734
+nine_scan_pairs_5methods,b2_c1,sag,CSDA,144,0.7111,72.8154
+nine_scan_pairs_5methods,b2_c1,sag,Standard M3C2,144,3.5010,1765.0204
+nine_scan_pairs_5methods,b2_c1,sag,GICP + M3C2,144,3.7849,2062.8858
+nine_scan_pairs_5methods,b2_c1,sag,GRAM rigid + M3C2,144,3.4009,1665.5234
+nine_scan_pairs_5methods,b2_c1,sag,GRAM similarity + M3C2,144,3.4018,1666.4034
+nine_scan_pairs_5methods,b2_c2,heave,CSDA,151,1.6992,435.9851
+nine_scan_pairs_5methods,b2_c2,heave,Standard M3C2,151,3.3576,1702.3074
+nine_scan_pairs_5methods,b2_c2,heave,GICP + M3C2,151,3.7575,2131.9187
+nine_scan_pairs_5methods,b2_c2,heave,GRAM rigid + M3C2,151,3.1738,1520.9785
+nine_scan_pairs_5methods,b2_c2,heave,GRAM similarity + M3C2,151,2.8550,1230.8408
+nine_scan_pairs_5methods,b2_c2,sag,CSDA,151,0.7733,90.2911
+nine_scan_pairs_5methods,b2_c2,sag,Standard M3C2,151,2.8659,1240.2484
+nine_scan_pairs_5methods,b2_c2,sag,GICP + M3C2,151,3.0010,1359.8765
+nine_scan_pairs_5methods,b2_c2,sag,GRAM rigid + M3C2,151,2.8641,1238.6900
+nine_scan_pairs_5methods,b2_c2,sag,GRAM similarity + M3C2,151,2.8501,1226.5738
+nine_scan_pairs_5methods,b2_c3,heave,CSDA,146,1.9208,538.6877
+nine_scan_pairs_5methods,b2_c3,heave,Standard M3C2,146,3.1699,1467.0507
+nine_scan_pairs_5methods,b2_c3,heave,GICP + M3C2,146,3.6482,1943.1696
+nine_scan_pairs_5methods,b2_c3,heave,GRAM rigid + M3C2,146,3.1347,1434.6852
+nine_scan_pairs_5methods,b2_c3,heave,GRAM similarity + M3C2,146,3.2180,1511.9482
+nine_scan_pairs_5methods,b2_c3,sag,CSDA,146,0.5944,51.5895
+nine_scan_pairs_5methods,b2_c3,sag,Standard M3C2,146,2.4954,909.1337
+nine_scan_pairs_5methods,b2_c3,sag,GICP + M3C2,146,2.7011,1065.1868
+nine_scan_pairs_5methods,b2_c3,sag,GRAM rigid + M3C2,146,2.4908,905.8137
+nine_scan_pairs_5methods,b2_c3,sag,GRAM similarity + M3C2,146,2.5403,942.1629
+nine_scan_pairs_5methods,b3_c1,heave,CSDA,142,1.9402,534.5287
+nine_scan_pairs_5methods,b3_c1,heave,Standard M3C2,142,3.6790,1921.9689
+nine_scan_pairs_5methods,b3_c1,heave,GICP + M3C2,142,4.1186,2408.7644
+nine_scan_pairs_5methods,b3_c1,heave,GRAM rigid + M3C2,142,3.8849,2143.1601
+nine_scan_pairs_5methods,b3_c1,heave,GRAM similarity + M3C2,142,3.8245,2077.0474
+nine_scan_pairs_5methods,b3_c1,sag,CSDA,142,0.6733,64.3681
+nine_scan_pairs_5methods,b3_c1,sag,Standard M3C2,142,3.3275,1572.2182
+nine_scan_pairs_5methods,b3_c1,sag,GICP + M3C2,142,3.5275,1766.9151
+nine_scan_pairs_5methods,b3_c1,sag,GRAM rigid + M3C2,142,3.4564,1696.4341
+nine_scan_pairs_5methods,b3_c1,sag,GRAM similarity + M3C2,142,3.4177,1658.6393
+nine_scan_pairs_5methods,b3_c2,heave,CSDA,152,1.7745,478.6457
+nine_scan_pairs_5methods,b3_c2,heave,Standard M3C2,152,3.2173,1573.3368
+nine_scan_pairs_5methods,b3_c2,heave,GICP + M3C2,152,3.6506,2025.6639
+nine_scan_pairs_5methods,b3_c2,heave,GRAM rigid + M3C2,152,3.3713,1727.6203
+nine_scan_pairs_5methods,b3_c2,heave,GRAM similarity + M3C2,152,3.3803,1736.7895
+nine_scan_pairs_5methods,b3_c2,sag,CSDA,152,0.6972,73.8895
+nine_scan_pairs_5methods,b3_c2,sag,Standard M3C2,152,2.6675,1081.5688
+nine_scan_pairs_5methods,b3_c2,sag,GICP + M3C2,152,2.8246,1212.7440
+nine_scan_pairs_5methods,b3_c2,sag,GRAM rigid + M3C2,152,2.6699,1083.5080
+nine_scan_pairs_5methods,b3_c2,sag,GRAM similarity + M3C2,152,2.6675,1081.5592
+nine_scan_pairs_5methods,b3_c3,heave,CSDA,141,1.9145,516.7908
+nine_scan_pairs_5methods,b3_c3,heave,Standard M3C2,141,2.9836,1255.1772
+nine_scan_pairs_5methods,b3_c3,heave,GICP + M3C2,141,3.3284,1562.0517
+nine_scan_pairs_5methods,b3_c3,heave,GRAM rigid + M3C2,141,3.0884,1344.8772
+nine_scan_pairs_5methods,b3_c3,heave,GRAM similarity + M3C2,141,3.1699,1416.7932
+nine_scan_pairs_5methods,b3_c3,sag,CSDA,141,0.6161,53.5144
+nine_scan_pairs_5methods,b3_c3,sag,Standard M3C2,141,2.2191,694.3680
+nine_scan_pairs_5methods,b3_c3,sag,GICP + M3C2,141,2.3371,770.1651
+nine_scan_pairs_5methods,b3_c3,sag,GRAM rigid + M3C2,141,2.2101,688.7324
+nine_scan_pairs_5methods,b3_c3,sag,GRAM similarity + M3C2,141,2.2865,737.1857
+fixed_reference_3pairs_7methods,b2_c1,heave,CSDA,144,1.8255,479.8517
+fixed_reference_3pairs_7methods,b2_c1,heave,Standard M3C2,144,3.7321,2005.6816
+fixed_reference_3pairs_7methods,b2_c1,heave,GICP + M3C2,144,4.2854,2644.5029
+fixed_reference_3pairs_7methods,b2_c1,heave,GRAM rigid + M3C2,144,3.6833,1953.5577
+fixed_reference_3pairs_7methods,b2_c1,heave,GRAM similarity + M3C2,144,3.5060,1770.0734
+fixed_reference_3pairs_7methods,b2_c1,heave,Local ICP + M3C2,144,2.3349,785.0507
+fixed_reference_3pairs_7methods,b2_c1,heave,2-D section ICP,144,1.5485,345.2694
+fixed_reference_3pairs_7methods,b2_c1,sag,CSDA,144,0.7111,72.8154
+fixed_reference_3pairs_7methods,b2_c1,sag,Standard M3C2,144,3.5010,1765.0204
+fixed_reference_3pairs_7methods,b2_c1,sag,GICP + M3C2,144,3.7849,2062.8858
+fixed_reference_3pairs_7methods,b2_c1,sag,GRAM rigid + M3C2,144,3.4009,1665.5234
+fixed_reference_3pairs_7methods,b2_c1,sag,GRAM similarity + M3C2,144,3.4018,1666.4034
+fixed_reference_3pairs_7methods,b2_c1,sag,Local ICP + M3C2,144,0.6585,62.4392
+fixed_reference_3pairs_7methods,b2_c1,sag,2-D section ICP,144,0.3549,18.1420
+fixed_reference_3pairs_7methods,b2_c2,heave,CSDA,151,1.6992,435.9851
+fixed_reference_3pairs_7methods,b2_c2,heave,Standard M3C2,151,3.3576,1702.3074
+fixed_reference_3pairs_7methods,b2_c2,heave,GICP + M3C2,151,3.7575,2131.9187
+fixed_reference_3pairs_7methods,b2_c2,heave,GRAM rigid + M3C2,151,3.1738,1520.9785
+fixed_reference_3pairs_7methods,b2_c2,heave,GRAM similarity + M3C2,151,2.8550,1230.8408
+fixed_reference_3pairs_7methods,b2_c2,heave,Local ICP + M3C2,151,2.1776,716.0613
+fixed_reference_3pairs_7methods,b2_c2,heave,2-D section ICP,151,1.7686,472.3333
+fixed_reference_3pairs_7methods,b2_c2,sag,CSDA,151,0.7733,90.2911
+fixed_reference_3pairs_7methods,b2_c2,sag,Standard M3C2,151,2.8659,1240.2484
+fixed_reference_3pairs_7methods,b2_c2,sag,GICP + M3C2,151,3.0010,1359.8765
+fixed_reference_3pairs_7methods,b2_c2,sag,GRAM rigid + M3C2,151,2.8641,1238.6900
+fixed_reference_3pairs_7methods,b2_c2,sag,GRAM similarity + M3C2,151,2.8501,1226.5738
+fixed_reference_3pairs_7methods,b2_c2,sag,Local ICP + M3C2,151,0.5152,40.0758
+fixed_reference_3pairs_7methods,b2_c2,sag,2-D section ICP,151,0.3663,20.2643
+fixed_reference_3pairs_7methods,b2_c3,heave,CSDA,146,1.9208,538.6877
+fixed_reference_3pairs_7methods,b2_c3,heave,Standard M3C2,146,3.1699,1467.0507
+fixed_reference_3pairs_7methods,b2_c3,heave,GICP + M3C2,146,3.6482,1943.1696
+fixed_reference_3pairs_7methods,b2_c3,heave,GRAM rigid + M3C2,146,3.1347,1434.6852
+fixed_reference_3pairs_7methods,b2_c3,heave,GRAM similarity + M3C2,146,3.2180,1511.9482
+fixed_reference_3pairs_7methods,b2_c3,heave,Local ICP + M3C2,146,2.0860,635.3150
+fixed_reference_3pairs_7methods,b2_c3,heave,2-D section ICP,146,1.3548,267.9757
+fixed_reference_3pairs_7methods,b2_c3,sag,CSDA,146,0.5944,51.5895
+fixed_reference_3pairs_7methods,b2_c3,sag,Standard M3C2,146,2.4954,909.1337
+fixed_reference_3pairs_7methods,b2_c3,sag,GICP + M3C2,146,2.7011,1065.1868
+fixed_reference_3pairs_7methods,b2_c3,sag,GRAM rigid + M3C2,146,2.4908,905.8137
+fixed_reference_3pairs_7methods,b2_c3,sag,GRAM similarity + M3C2,146,2.5403,942.1629
+fixed_reference_3pairs_7methods,b2_c3,sag,Local ICP + M3C2,146,0.6494,61.5645
+fixed_reference_3pairs_7methods,b2_c3,sag,2-D section ICP,146,0.3760,20.6427

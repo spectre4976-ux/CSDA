@@ -1,4 +1,4 @@
-"""Shared numerical helpers for CSDA benchmark verification."""
+"""Shared numerical helpers for CSDA IEEE TIM benchmark verification."""
 
 from __future__ import annotations
 
@@ -12,14 +12,55 @@ from statistics import NormalDist
 
 import numpy as np
 
-REF_METHODS = ("Standard M3C2", "M3C2-EP", "C2C+ICP")
-FOUR_METHODS = ("CSDA", *REF_METHODS)
-PAIR_METHODS = ("CSDA", "Standard M3C2")
-FIVE_METHODS = (*FOUR_METHODS, "SecFit")
-ALL_METHODS = ("CSDA", "Local ICP+M3C2", "2-D section ICP", *REF_METHODS, "SecFit")
 CHANNELS = ("closure_h", "heave", "sag")
-PREFIX = {"Standard M3C2": "m3c2", "M3C2-EP": "m3c2ep", "C2C+ICP": "c2c"}
-NEW_PREFIX = {"Local ICP+M3C2": "locicp", "2-D section ICP": "secicp"}
+
+PRIMARY_5 = (
+    "CSDA",
+    "Standard M3C2",
+    "GICP + M3C2",
+    "GRAM rigid + M3C2",
+    "GRAM similarity + M3C2",
+)
+PRIMARY_5_KEYS = (
+    ("CSDA", "CSDA"),
+    ("Standard M3C2", "base"),
+    ("GICP + M3C2", "gicp"),
+    ("GRAM rigid + M3C2", "rigid"),
+    ("GRAM similarity + M3C2", "sim"),
+)
+
+EXTENDED_7 = (
+    "CSDA",
+    "AppFeat+M3C2",
+    "PG-Part+Polar",
+    "Local ICP + M3C2",
+    "2-D section ICP",
+    "Standard M3C2",
+    "M3C2-EP",
+)
+EXTENDED_7_NEW_PREFIX = {
+    "AppFeat+M3C2": "appfeat",
+    "PG-Part+Polar": "pgpart",
+    "Local ICP + M3C2": "locicp",
+    "2-D section ICP": "secicp",
+}
+EXTENDED_7_BASE_PREFIX = {
+    "Standard M3C2": "m3c2",
+    "M3C2-EP": "m3c2ep",
+}
+
+SHARING_10 = (
+    ("Initial rigid registration", "None", "base"),
+    ("Initial rigid registration", "Axial", "axial_base"),
+    ("Initial rigid registration", "Axial and vertical", "axial_z_base"),
+    ("GICP", "None", "gicp"),
+    ("GICP", "Axial", "axial_gicp"),
+    ("GRAM rigid", "None", "rigid"),
+    ("GRAM rigid", "Axial", "axial_rigid"),
+    ("GRAM similarity", "None", "sim"),
+    ("GRAM similarity", "Axial", "axial_sim"),
+    ("CSDA", "Independent solution", "CSDA"),
+)
 
 
 def finite_median(values) -> float | None:
@@ -161,7 +202,14 @@ def summarize_three_seed(rows: list[dict]) -> list[dict]:
     return out
 
 
-def compare_items(items: list[dict], domain: str, support: str, channel: str | None = None, segments=None) -> dict:
+def compare_items(
+    items: list[dict],
+    domain: str,
+    support: str,
+    methods_order: tuple[str, ...] = EXTENDED_7,
+    channel: str | None = None,
+    segments=None,
+) -> dict:
     sub = [
         r for r in items
         if r["domain"] == domain
@@ -173,7 +221,7 @@ def compare_items(items: list[dict], domain: str, support: str, channel: str | N
     for r in sub:
         key = (r["segment"], r["channel"], r.get("seed", 0))
         mat.setdefault(key, {})[r["method"]] = r["rmse_cm"] if "rmse_cm" in r else row_rmse(r)
-    methods = [m for m in ALL_METHODS if any(m in v for v in mat.values())]
+    methods = [m for m in methods_order if any(m in v for v in mat.values())]
     unrounded = {m: finite_median([v.get(m) for v in mat.values()]) for m in methods}
     rounded_med = {
         m: finite_median([round(v[m], 3) for v in mat.values() if v.get(m) is not None])
@@ -182,7 +230,11 @@ def compare_items(items: list[dict], domain: str, support: str, channel: str | N
     peers = [m for m in methods if m != "CSDA"]
     wins = {}
     for m in peers:
-        pairs = [(round(v["CSDA"], 3), round(v[m], 3)) for v in mat.values() if v.get("CSDA") is not None and v.get(m) is not None]
+        pairs = [
+            (round(v["CSDA"], 3), round(v[m], 3))
+            for v in mat.values()
+            if v.get("CSDA") is not None and v.get(m) is not None
+        ]
         wins[m] = [sum(a < b for a, b in pairs), len(pairs)]
     strict = [
         round(v["CSDA"], 3) < min(round(v[m], 3) for m in peers if v.get(m) is not None)

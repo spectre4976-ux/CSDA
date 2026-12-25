@@ -1,0 +1,10 @@
+table,evaluation_set,total_observations,roof_to_floor_measured,separated_level2,convergence_only,missing,csda_rmse_cm,csda_separated_rmse_cm,standard_m3c2_rmse_cm,gicp_m3c2_rmse_cm,gram_rigid_m3c2_rmse_cm,gram_similarity_m3c2_rmse_cm
+Table_IV,window_60m:both_le_3cm,2657,2482,1828,654,175,2.6981,1.1508,,,,
+Table_IV,window_60m:either_gt_3cm,824,765,472,293,59,3.6281,2.8945,,,,
+Table_IV,window_60m:all,3481,3247,2300,947,234,3.0166,1.6649,,,,
+Table_IV,full_segment:both_le_3cm,6856,6270,4119,2151,586,2.5571,1.1644,,,,
+Table_IV,full_segment:either_gt_3cm,1388,1290,711,579,98,3.2933,2.6062,,,,
+Table_IV,full_segment:all,8244,7560,4830,2730,684,2.7299,1.4684,,,,
+Table_V,60m_test_sections_median_segment_rmse,3233,3233,,,,1.7893,,7.1237,6.6533,6.7164,7.3392
+Table_V,end_trimmed_full_segments_median_segment_rmse,7468,7468,,,,1.7365,,6.8538,6.6970,8.0243,8.7369
+Table_V,convergence_only_pooled_station_rmse,944,944,,944,,3.0188,,10.7602,10.9562,10.8233,10.5905

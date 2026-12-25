@@ -1,0 +1,31 @@
+table,metric_or_subset,readings_n,median_cm,q25_cm,q75_cm,abs_error_over_scale_median,abs_error_over_scale_p95,coverage_1x_pct,coverage_1p96x_pct
+Table_VIII,"Sector residual | Mine, Level II (4,600 readings)",4600,1.1768,0.8596,1.6015,,,,
+Table_VIII,Sector residual | Unilateral displacement > 3 cm (731 readings),731,1.1205,0.8391,1.4966,,,,
+Table_VIII,"Sector residual | Undeformed corridor (3,850 readings)",3850,1.0796,0.8954,1.3099,,,,
+Table_VIII,"Drift fit sigma_fit | Mine, Level II (4,600 readings)",4600,0.3300,0.2900,0.4500,,,,
+Table_VIII,Drift fit sigma_fit | Unilateral displacement > 3 cm (731 readings),731,0.3300,0.2900,0.5200,,,,
+Table_VIII,"Drift fit sigma_fit | Undeformed corridor (3,850 readings)",3850,0.3300,0.2600,0.4400,,,,
+Table_VIII,"Interpolation sigma_int | Mine, Level II (4,600 readings)",4600,0.0000,0.0000,0.2843,,,,
+Table_VIII,Interpolation sigma_int | Unilateral displacement > 3 cm (731 readings),731,1.1330,0.4893,1.8285,,,,
+Table_VIII,"Interpolation sigma_int | Undeformed corridor (3,850 readings)",3850,0.0000,0.0000,0.0000,,,,
+Table_VIII,"Axial coupling sigma_axial | Mine, Level II (4,600 readings)",4600,0.3127,0.1000,0.7666,,,,
+Table_VIII,Axial coupling sigma_axial | Unilateral displacement > 3 cm (731 readings),731,0.3900,0.1500,0.9885,,,,
+Table_VIII,"Axial coupling sigma_axial | Undeformed corridor (3,850 readings)",3850,0.0700,0.0000,0.4400,,,,
+Table_VIII,"Roof-to-floor closure sigma_clos | Mine, Level II (4,600 readings)",4600,0.2056,0.0946,0.3833,,,,
+Table_VIII,Roof-to-floor closure sigma_clos | Unilateral displacement > 3 cm (731 readings),731,0.2126,0.0796,0.4528,,,,
+Table_VIII,"Roof-to-floor closure sigma_clos | Undeformed corridor (3,850 readings)",3850,0.2929,0.1282,0.5506,,,,
+Table_VIII,"Empirical error scale s_split | Mine, Level II (4,600 readings)",4600,1.6470,1.2223,2.1501,,,,
+Table_VIII,Empirical error scale s_split | Unilateral displacement > 3 cm (731 readings),731,2.1388,1.6311,2.8622,,,,
+Table_VIII,"Empirical error scale s_split | Undeformed corridor (3,850 readings)",3850,1.3290,1.0699,1.6988,,,,
+Table_VIII,"Empirical band half-width 1.96 s_split | Mine, Level II (4,600 readings)",4600,3.2280,2.3957,4.2142,,,,
+Table_VIII,Empirical band half-width 1.96 s_split | Unilateral displacement > 3 cm (731 readings),731,4.1920,3.1970,5.6100,,,,
+Table_VIII,"Empirical band half-width 1.96 s_split | Undeformed corridor (3,850 readings)",3850,2.6047,2.0970,3.3297,,,,
+Table_IX,"s_split | Mine test sections, all Level-II readings",4600,1.6470,1.2223,2.1501,0.3134,1.2851,90.39,98.54
+Table_IX,s_split | Unilateral displacement > 3 cm,731,2.1388,1.6311,2.8622,0.6339,2.1248,71.96,93.84
+Table_IX,s_split | Unilateral displacement <= 3 cm,3869,1.5538,1.1770,2.0449,0.2743,1.0757,93.87,99.43
+Table_IX,"s_split | Mine end-trimmed full segments, unilateral > 3 cm",1043,2.2137,1.7086,2.8179,0.5704,1.8987,75.65,95.40
+Table_IX,"s_split | Undeformed corridor, fixed reference (3 pairs)",812,1.4379,1.2107,1.7243,0.4616,2.0394,77.71,93.97
+Table_IX,"s_split | Undeformed corridor, all pairs (15 pairs)",3850,1.3290,1.0699,1.6988,0.4373,2.0234,78.03,94.31
+Table_IX,"B_split | Mine test sections, all Level-II readings",4600,4.1501,3.5278,4.8921,0.1213,0.5500,98.87,99.91
+Table_IX,B_split | Unilateral displacement > 3 cm,731,4.1764,3.6945,5.1337,0.3181,1.0455,94.12,99.59
+Table_IX,"B_split | Mine end-trimmed full segments, all Level-II readings",9660,4.3285,3.5685,5.0547,0.1093,0.4605,99.40,99.96

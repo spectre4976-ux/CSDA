@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CSDA: Cross-Sectional Difference Attribution for Robotic Mine Roadway Deformation Measurement</title>
-  <meta name="description" content="Cross-Sectional Difference Attribution (CSDA) measures centimeter-scale mine roadway convergence, floor heave, and roof subsidence from repeat inspection-robot LiDAR maps under axial mismatch, motion and gait disturbances, frame drift, and equipment occlusion.">
+  <title>CSDA: Roadway Deformation Measurement Based on Cross-Section Difference Attribution</title>
+  <meta name="description" content="Cross-Section Difference Attribution (CSDA) distinguishes rock deformation, reference frame drift, axial misalignment, and equipment relocation in two-epoch laser point clouds of geometrically degenerate mine roadways.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
 <header>
   <div class="wrap">
-    <h1>Cross-Sectional Difference Attribution for Robotic Mine Roadway Deformation Measurement</h1>
-    <div class="sub">CSDA: Cross-Sectional Difference Attribution &mdash; centimeter-scale wall convergence, floor heave, and roof subsidence with GUM-based single-side uncertainty</div>
+    <h1>Roadway Deformation Measurement Based on Cross-Section Difference Attribution</h1>
+    <div class="sub">CSDA: Cross-Section Difference Attribution &mdash; distinguishing rock deformation, reference frame drift, axial misalignment, and equipment relocation with empirical error bands</div>
     <div class="authors">
       Jinying Fan<sup>1</sup>,
       Jian Pan<sup>2,3*</sup>,
@@ -33,7 +33,7 @@
     <div class="links">
       <a class="btn" href="#teaser">Overview Video</a>
       <a class="btn secondary" href="#case-studies">3D Comparisons</a>
-      <a class="btn secondary" href="#code-and-data">Data &amp; Reproduction</a>
+      <a class="btn secondary" href="#code-and-data">Data &amp; Verification</a>
       <a class="btn secondary" href="https://github.com/spectre4976-ux/CSDA">GitHub Repo</a>
     </div>
   </div>
@@ -52,8 +52,8 @@
       </div>
     </figure>
     <p class="pitch">
-      Repeated LiDAR mapping in underground roadways suffers from axial chainage mismatch, frame drift, and relocated equipment that create apparent wall motion even when rock walls remain stationary.
-      <strong>CSDA</strong> aligns normal slices with high-pass DTW, cancels lateral frame drift across opposing mirror-paired sectors, keeps localized bulging with short sub-arcs, and abstains when correspondence or visibility is insufficient.
+      In geometrically degenerate mine roadways, differences between two-epoch laser point clouds mix rock deformation with axial misalignment, reference frame drift, and relocated equipment.
+      <strong>CSDA</strong> matches cross sections using detrended longitudinal variations, flags suspected object changes, cancels translation across paired opposing surfaces, separates roof sag from floor heave when the elevation reference is stable, and provides empirical error bands.
     </p>
   </div>
 </section>
@@ -63,10 +63,10 @@
     <h2>Abstract</h2>
     <div class="abstract-body">
       <p>
-        In mine environments, axial mismatch, motion and gait disturbances, reference-frame drift, and equipment occlusion confound inspection-robot maps, making roadway deformation difficult to measure directly. We present cross-sectional difference attribution (CSDA). It uses gravity-constrained cross sections and dynamic time warping of high-pass features to match stations between surveys. Mirrored sector pairs and a drift smoother that excludes deforming regions separate total convergence, individual roof and floor displacements, and local occlusion, while GUM-based uncertainty criteria determine when to withhold a reading.
+        In geometrically degenerate mine roadways, differences between laser point clouds can arise from rock deformation, reference frame drift, axial misalignment, or equipment relocation. This article proposes cross-section difference attribution (CSDA) to distinguish these effects. CSDA matches cross sections across epochs using longitudinal variations in cross-sectional geometry and identifies suspected object changes from the extent and longitudinal continuity of abrupt profile changes. Summing paired normal displacements of opposing surfaces cancels the effect of reference frame translation on convergence. Roof sag and floor heave are estimated separately when the elevation reference is stable.
       </p>
       <p>
-        Using a quadruped robot as a representative platform, we injected deformation into paired surveys derived from measured roadway geometry along ten segments totaling 1,422.5&nbsp;m at Laohutai Mine (4-km, 3.93-billion-point survey) and compared CSDA against six methods. CSDA achieved a median RMSE of 1.41&nbsp;cm, well below 6.24&nbsp;cm for standard M3C2, 5.38&nbsp;cm for local ICP+M3C2, and 4.97&nbsp;cm for 2-D section ICP. Screening individual roof and floor readings for uncertainty and closure reduced valid outputs from 93.4% to 75.3% and the median RMSE to 1.16&nbsp;cm; for Level&nbsp;II single-side readings with ground-truth magnitudes above 3&nbsp;cm, 71.96% and 93.84% of errors fell within &plusmn;<i>u</i><sub>split</sub> and &plusmn;1.96<i>u</i><sub>split</sub>, respectively. In repeat Unitree Go2 robot surveys of a 95.5-m corridor, CSDA detected all six panel changes with a mean absolute error of 1.10&nbsp;cm, reduced the RMSE on the undeformed roof and floor from 2.56&ndash;4.43&nbsp;cm to 0.59&ndash;1.92&nbsp;cm, and maintained 94.31% &plusmn;1.96<i>u</i><sub>split</sub> coverage across all 15 corridor pairs.
+        In controlled experiments using point clouds acquired from ten roadway segments at Laohutai Coal Mine, Liaoning, China, five methods were evaluated independently. CSDA achieved a median root-mean-square error (RMSE) of 1.4&nbsp;cm, significantly below the 5.6&nbsp;cm for Standard M3C2, 5.6&nbsp;cm for GICP&nbsp;+&nbsp;M3C2, and 5.3&ndash;6.3&nbsp;cm for the GRAM registration schemes. Applying the cross-section correspondences estimated by CSDA reduced the RMSEs of Standard M3C2 and GRAM rigid&nbsp;+&nbsp;M3C2 to 3.0 and 2.9&nbsp;cm, respectively. Further correcting vertical drift reduced the RMSE of Standard M3C2 to 1.4&nbsp;cm, demonstrating the effectiveness of cross-section matching and local datum correction before differencing. In independent repeat scans of a 95.5&nbsp;m corridor with a quadruped robot, CSDA reduced the displacement RMSE for the undeformed roof and floor from 3.3&nbsp;cm with Standard M3C2 to 1.4&nbsp;cm. It detected all nine bilateral panel placements and six of nine low-mounted unilateral placements.
       </p>
     </div>
   </div>
@@ -84,7 +84,7 @@
         <video muted autoplay loop playsinline preload="none" poster="assets/videos/scene_01.jpg">
           <source src="assets/videos/scene_01.mp4" type="video/mp4">
         </video>
-        <figcaption><span class="tag">Straight Reach</span>Feature-sparse haulageway with rails and wall pipelines prone to axial drift.</figcaption>
+        <figcaption><span class="tag">Straight Reach</span>Feature-sparse haulage roadway with rails and wall pipelines prone to axial misalignment.</figcaption>
       </figure>
       <figure class="vid">
         <video muted autoplay loop playsinline preload="none" poster="assets/videos/scene_02.jpg">
@@ -114,19 +114,19 @@
         <video muted autoplay loop playsinline preload="none" poster="assets/videos/scene_06.jpg">
           <source src="assets/videos/scene_06.mp4" type="video/mp4">
         </video>
-        <figcaption><span class="tag">Heavy Support</span>Central support pillars and high geometric clutter causing partial-wall occlusion.</figcaption>
+        <figcaption><span class="tag">Heavy Support</span>Central support pillars and dense geometric clutter causing partial-wall occlusion.</figcaption>
       </figure>
     </div>
 
     <div style="margin-top: 28px;">
       <figure class="fig-frame">
         <img src="assets/figs/mine_route_pointcloud_hd.png" alt="Full 4-km underground roadway point-cloud plan colored by relative elevation" loading="lazy">
-        <figcaption><strong>Full-route 3D LiDAR point cloud (4-km underground circuit).</strong> Colored by relative elevation across a 63.3&nbsp;m vertical span (mean roadway cross-section 5.3&nbsp;&times;&nbsp;3.4&nbsp;m). Circled numbers &#9312;&ndash;&#9321; mark the ten representative benchmark segments across the 28001 working-face area and &minus;330 return reach.</figcaption>
+        <figcaption><strong>Full-route 3-D LiDAR point cloud (4-km underground circuit).</strong> Colored by relative elevation across a 63.3&nbsp;m elevation range. Circled numbers &#9312;&ndash;&#9321; mark the ten representative roadway segments (1,429.0&nbsp;m total 3-D centerline length) selected across the 28001 working-face area and &minus;330 return reach.</figcaption>
       </figure>
 
       <figure class="fig-frame">
         <img src="assets/figs/mine_cad_plan_hd.png" alt="Underground mine CAD plan view showing the 4-km LiDAR acquisition route from Start to End" loading="lazy">
-        <figcaption><strong>Acquisition route on the underground mine CAD plan.</strong> Cyan arrows trace the continuous 4-km mapping loop from Start to End across haulageways, return airways, junctions, and the 28001 working-face entries.</figcaption>
+        <figcaption><strong>Acquisition route on the underground mine CAD plan.</strong> Cyan arrows trace the continuous 4-km mapping loop from Start to End across haulage roadways, return airways, junctions, and the 28001 working-face entries.</figcaption>
       </figure>
     </div>
   </div>
@@ -136,14 +136,14 @@
   <div class="wrap">
     <h2>How CSDA Works</h2>
     <p class="lead">
-      Two independent scans differ for three reasons. CSDA separates them before reporting deformation.
+      Two independently acquired roadway point clouds differ for overlapping reasons. CSDA separates them before reporting deformation.
     </p>
 
     <figure class="mech wide">
       <video autoplay muted loop playsinline preload="metadata" poster="assets/videos/mech_three_sources.jpg">
         <source src="assets/videos/mech_three_sources.mp4" type="video/mp4">
       </video>
-      <figcaption><span class="tag">Three sources</span>Bilateral inward shift gives same-sign wall readings; lateral frame drift gives opposite signs.</figcaption>
+      <figcaption><span class="tag">Difference sources</span>Inward rock convergence gives same-sign opposing readings; lateral translation gives opposite signs.</figcaption>
     </figure>
 
     <div class="grid c2">
@@ -151,13 +151,13 @@
         <video autoplay muted loop playsinline preload="metadata" poster="assets/videos/mech_slicing_real.jpg">
           <source src="assets/videos/mech_slicing_real.mp4" type="video/mp4">
         </video>
-        <figcaption><span class="tag">Normal slicing</span>Normal slices along a gravity-constrained centerline.</figcaption>
+        <figcaption><span class="tag">Normal slicing</span>Cross-sectional slicing along a gravity-constrained centerline.</figcaption>
       </figure>
       <figure class="mech">
         <video autoplay muted loop playsinline preload="metadata" poster="assets/videos/mech_axial_dtw.jpg">
           <source src="assets/videos/mech_axial_dtw.mp4" type="video/mp4">
         </video>
-        <figcaption><span class="tag">Axial alignment</span>High-pass DTW realigns stretched scans.</figcaption>
+        <figcaption><span class="tag">Cross-section matching</span>Detrended monotonic DTW aligns stretched point clouds.</figcaption>
       </figure>
     </div>
 
@@ -166,13 +166,13 @@
         <video autoplay muted loop playsinline preload="metadata" poster="assets/videos/mech_mirror_subarc.jpg">
           <source src="assets/videos/mech_mirror_subarc.mp4" type="video/mp4">
         </video>
-        <figcaption><span class="tag">Drift &amp; bulge</span>Mirror pairs suppress lateral drift; short sub-arcs keep local bulging.</figcaption>
+        <figcaption><span class="tag">Drift &amp; bulge</span>Opposing pairs cancel translation; 25&deg; local windows preserve localized bulges.</figcaption>
       </figure>
       <figure class="mech">
         <video autoplay muted loop playsinline preload="metadata" poster="assets/videos/mech_abstain.jpg">
           <source src="assets/videos/mech_abstain.mp4" type="video/mp4">
         </video>
-        <figcaption><span class="tag">Abstention</span>Detected local objects are withheld, not reported.</figcaption>
+        <figcaption><span class="tag">Occlusion handling</span>Isolated object changes are suppressed rather than reported as rock displacement.</figcaption>
       </figure>
     </div>
   </div>
@@ -182,7 +182,7 @@
   <div class="wrap">
     <h2>CSDA vs. Standard M3C2</h2>
     <p class="lead">
-      Same scans, same color scale: every point is colored by the wall closure each method reports at that station. Switch between the sweep animation and drag slider.
+      Same point clouds, same color scale: every point is colored by the two-wall convergence each method reports at that station. Switch between the sweep animation and drag slider.
     </p>
 
     <!-- Case 1: Mine Segment 07 -->
@@ -203,12 +203,12 @@
       </div>
       <div class="case-slider-view">
         <div class="truth-strip">
-          <img src="assets/figs/seg07_truth.jpg" alt="Segment 07 ground truth injected wall closure on 3D point cloud" loading="lazy">
-          <span class="corner-pill">Ground truth (injected)</span>
+          <img src="assets/figs/seg07_truth.jpg" alt="Segment 07 prescribed injected two-wall convergence on 3-D point cloud" loading="lazy">
+          <span class="corner-pill">Prescribed reference (injected)</span>
         </div>
         <div class="compare-slider" role="slider" tabindex="0" aria-label="Compare CSDA and Standard M3C2 on Mine Segment 07" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-          <img class="img-right" src="assets/figs/seg07_m3c2.jpg" alt="Standard M3C2 wall closure on Segment 07" draggable="false" loading="lazy">
-          <img class="img-left" src="assets/figs/seg07_csda.jpg" alt="CSDA wall closure on Segment 07" draggable="false" loading="lazy">
+          <img class="img-right" src="assets/figs/seg07_m3c2.jpg" alt="Standard M3C2 two-wall convergence on Segment 07" draggable="false" loading="lazy">
+          <img class="img-left" src="assets/figs/seg07_csda.jpg" alt="CSDA two-wall convergence on Segment 07" draggable="false" loading="lazy">
           <div class="divider-line"></div>
           <div class="slider-handle">&#9664;&#9654;</div>
           <span class="corner-pill csda">CSDA</span>
@@ -217,15 +217,15 @@
       </div>
       <div class="cbar-wrap">
         <div class="cbar-group">
-          <span class="cbar-label">Wall closure (cm)</span>
+          <span class="cbar-label">Two-wall convergence (cm)</span>
           <div class="cbar-scale">
             <div class="cbar-bar mine"></div>
             <div class="cbar-ticks proportional"><span style="left:0%">&minus;10</span><span style="left:28.6%">0</span><span style="left:45.7%">+6</span><span style="left:71.4%">+15</span><span style="left:100%">+25</span></div>
           </div>
         </div>
-        <span class="nan-legend"><span class="nan-swatch"></span>Withheld / unavailable</span>
+        <span class="nan-legend"><span class="nan-swatch"></span>Withheld / missing</span>
       </div>
-      <p class="case-caption">Illustrative 3D visual comparison on real mine geometry (controlled injected deformation, 4% stretch; unshared rigid-ICP Standard M3C2). Axial mismatch drives M3C2 into spurious positive/negative errors (red/cyan) while CSDA tracks the true bands.</p>
+      <p class="case-caption">Illustrative 3-D visual comparison on real mine geometry (controlled deformation injection, 4% axial stretch; uncorrected Standard M3C2). Axial misalignment induces spurious positive and negative deviations (red/cyan) in Standard M3C2, whereas CSDA tracks the prescribed convergence zones.</p>
     </div>
 
     <!-- Case 2: Mine Segment 04 -->
@@ -246,12 +246,12 @@
       </div>
       <div class="case-slider-view">
         <div class="truth-strip">
-          <img src="assets/figs/seg04_truth.jpg" alt="Segment 04 ground truth injected wall closure on 3D point cloud" loading="lazy">
-          <span class="corner-pill">Ground truth (injected)</span>
+          <img src="assets/figs/seg04_truth.jpg" alt="Segment 04 prescribed injected two-wall convergence on 3-D point cloud" loading="lazy">
+          <span class="corner-pill">Prescribed reference (injected)</span>
         </div>
         <div class="compare-slider" role="slider" tabindex="0" aria-label="Compare CSDA and Standard M3C2 on Mine Segment 04" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-          <img class="img-right" src="assets/figs/seg04_m3c2.jpg" alt="Standard M3C2 wall closure on Segment 04" draggable="false" loading="lazy">
-          <img class="img-left" src="assets/figs/seg04_csda.jpg" alt="CSDA wall closure on Segment 04" draggable="false" loading="lazy">
+          <img class="img-right" src="assets/figs/seg04_m3c2.jpg" alt="Standard M3C2 two-wall convergence on Segment 04" draggable="false" loading="lazy">
+          <img class="img-left" src="assets/figs/seg04_csda.jpg" alt="CSDA two-wall convergence on Segment 04" draggable="false" loading="lazy">
           <div class="divider-line"></div>
           <div class="slider-handle">&#9664;&#9654;</div>
           <span class="corner-pill csda">CSDA</span>
@@ -260,23 +260,23 @@
       </div>
       <div class="cbar-wrap">
         <div class="cbar-group">
-          <span class="cbar-label">Wall closure (cm)</span>
+          <span class="cbar-label">Two-wall convergence (cm)</span>
           <div class="cbar-scale">
             <div class="cbar-bar mine"></div>
             <div class="cbar-ticks proportional"><span style="left:0%">&minus;10</span><span style="left:28.6%">0</span><span style="left:45.7%">+6</span><span style="left:71.4%">+15</span><span style="left:100%">+25</span></div>
           </div>
         </div>
-        <span class="nan-legend"><span class="nan-swatch"></span>Withheld / unavailable</span>
+        <span class="nan-legend"><span class="nan-swatch"></span>Withheld / missing</span>
       </div>
-      <p class="case-caption">Illustrative 3D visual comparison on real mine geometry with central support pillars and conveyor clutter (controlled injected deformation, Seed&nbsp;1, 4% stretch; unshared rigid-ICP Standard M3C2).</p>
+      <p class="case-caption">Illustrative 3-D visual comparison on heavily occluded mine geometry with central support pillars and conveyor clutter (controlled deformation injection, Seed&nbsp;1, 4% axial stretch; uncorrected Standard M3C2).</p>
     </div>
 
     <!-- Case 3: Physical Unitree Go2 Corridor -->
     <div class="case-block" data-mode="sweep">
       <div class="case-head">
-        <div class="case-title">Go2 corridor &middot; live repeat scan</div>
+        <div class="case-title">95.5 m corridor &middot; quadruped repeat scan</div>
         <div class="case-controls">
-          <div class="mode-toggle" role="group" aria-label="View mode for Go2 Corridor">
+          <div class="mode-toggle" role="group" aria-label="View mode for 95.5 m Corridor">
             <button type="button" data-view="slider">Slider</button>
             <button type="button" class="active" data-view="sweep">Sweep</button>
           </div>
@@ -289,12 +289,12 @@
       </div>
       <div class="case-slider-view">
         <div class="truth-strip">
-          <img src="assets/figs/corr_truth.jpg" alt="Go2 corridor ground-truth calibration bands" loading="lazy">
-          <span class="corner-pill">Ground truth</span>
+          <img src="assets/figs/corr_truth.jpg" alt="95.5 m corridor reference panel locations" loading="lazy">
+          <span class="corner-pill">Tape-measure reference</span>
         </div>
-        <div class="compare-slider" role="slider" tabindex="0" aria-label="Compare CSDA and Standard M3C2 on Go2 Corridor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-          <img class="img-right" src="assets/figs/corr_m3c2.jpg" alt="Standard M3C2 wall closure on Go2 corridor" draggable="false" loading="lazy">
-          <img class="img-left" src="assets/figs/corr_csda.jpg" alt="CSDA wall closure on Go2 corridor" draggable="false" loading="lazy">
+        <div class="compare-slider" role="slider" tabindex="0" aria-label="Compare CSDA and Standard M3C2 on 95.5 m Corridor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <img class="img-right" src="assets/figs/corr_m3c2.jpg" alt="Standard M3C2 two-wall convergence on 95.5 m corridor" draggable="false" loading="lazy">
+          <img class="img-left" src="assets/figs/corr_csda.jpg" alt="CSDA two-wall convergence on 95.5 m corridor" draggable="false" loading="lazy">
           <div class="divider-line"></div>
           <div class="slider-handle">&#9664;&#9654;</div>
           <span class="corner-pill csda">CSDA</span>
@@ -303,24 +303,24 @@
       </div>
       <div class="cbar-wrap">
         <div class="cbar-group">
-          <span class="cbar-label">|Wall closure| (cm)</span>
+          <span class="cbar-label">|Two-wall convergence| (cm)</span>
           <div class="cbar-scale">
             <div class="cbar-bar corr"></div>
             <div class="cbar-ticks proportional"><span style="left:0%">0</span><span style="left:20%">3</span><span style="left:49.3%">7.4</span><span style="left:80%">12</span><span style="left:100%">15</span></div>
           </div>
         </div>
-        <span class="nan-legend"><span class="nan-swatch"></span>Withheld by object mask</span>
+        <span class="nan-legend"><span class="nan-swatch"></span>Withheld (object change)</span>
       </div>
-      <p class="case-caption">Live Unitree Go2 repeat scans. Both methods detect the two spacer-backed calibration panels across all three scan pairs; across 378 common out-of-band stations, CSDA produces fewer exceedances under each method's native zero-change P95 threshold (14 vs. 36; 8 vs. 8 at a common 3&nbsp;cm threshold), withholds the relocated obstacle in gray, and suppresses undeformed vertical zero-deformation RMSE under CSDA-estimated vertical drift to 0.59&ndash;1.92&nbsp;cm (Standard M3C2: 2.56&ndash;4.43&nbsp;cm).</p>
+      <p class="case-caption">Repeated scans of a 95.5&nbsp;m corridor with a Unitree Go2 quadruped robot. Across nine preinstallation&ndash;postinstallation scan pairs, CSDA reduced the pooled displacement RMSE on the undeformed roof and floor from 3.3&nbsp;cm with Standard M3C2 to 1.4&nbsp;cm (0.7&nbsp;cm roof sag, 1.9&nbsp;cm floor heave), detected all nine bilateral panel installations and six of nine low unilateral installations (6/6 with a fixed reference scan, MAD 1.1&nbsp;cm), reduced out-of-band false alarms across 378 common stations from 36 to 14, and withheld the movable obstacle in gray.</p>
     </div>
   </div>
 </section>
 
 <section id="code-and-data" class="divider">
   <div class="wrap">
-    <h2>Benchmark Data &amp; Examples</h2>
+    <h2>Benchmark Data &amp; Verification</h2>
     <p class="lead">
-      The companion repository distributes the 7-method benchmark JSON records, GUM uncertainty arrays, CSV tables, one-command verification suite (Tables I&ndash;VII &amp; Figs. 6&ndash;10), and six runnable Python examples. Upon manuscript acceptance, we will release the CSDA core solver source code, ROS&nbsp;2 nodes for onboard Go2 point cloud preprocessing and near-field depth completion, full evaluation scripts for all seven methods, repeat corridor point clouds, and ten representative mine roadway segments approved for release.
+      The companion repository distributes the sanitized station-level benchmark records, empirical error scale arrays, eight CSV result tables, a 10-group one-command verification suite (Tables I&ndash;XII &amp; Figs. 6&ndash;10), and six runnable Python examples. Access to the raw mine point clouds is subject to the mine operator&rsquo;s data management requirements. GRAM registration in the comparison experiments used the authors&rsquo; public implementation at <a href="https://github.com/laizhangtu/GRAM">github.com/laizhangtu/GRAM</a> (version <code>0675e4a</code>).
     </p>
 
     <div class="code-card">
