@@ -141,7 +141,7 @@ This repository distributes the station-level benchmark records, empirical error
 
 ## For reviewers
 
-Instructions for verifying all manuscript tables and figures (Tables I–XII and Figs. 6–10) are collected in [reviewers/README.md](reviewers/README.md).
+Instructions for verifying manuscript tables and figures (Tables I–XII and Figs. 6–10) are collected in [reviewers/README.md](reviewers/README.md).
 
 ## License
 

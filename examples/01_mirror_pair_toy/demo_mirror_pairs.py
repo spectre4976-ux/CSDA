@@ -120,7 +120,7 @@ def main():
     ax.plot(slot_deg, -a_l * 100, "s-", color="#1849a9", ms=4, lw=1.4, label="Left wall (−a_L)")
     ax.axhline(0, color="#868e96", lw=0.8)
     ax.set(title="(b) Single-wall shifts (drift splits signs)", xlabel="Elevation angle (deg)", ylabel="Inward shift (cm)")
-    ax.set_ylim(-6, 46)
+    ax.set_ylim(-6, 50)
     ax.legend(frameon=False, fontsize=8, loc="upper right")
     ax.grid(alpha=0.22)
     ax.spines[["right", "top"]].set_visible(False)

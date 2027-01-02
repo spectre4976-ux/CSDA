@@ -163,9 +163,11 @@ def check_table2_primary_5methods() -> None:
 
     rows_csv = load_csv("mine_5methods_30items")
     assert len(rows_csv) == 150
+    seen_t2 = set()
     for row in rows_csv:
         seg = row["segment"].split()[-1]
         ch, m = row["measurand"], row["method"]
+        seen_t2.add((seg, ch, m))
         for gated, pfx in ((False, "before_gating"), (True, "after_gating")):
             vals = []
             for sd in (1, 2, 3):
@@ -174,6 +176,7 @@ def check_table2_primary_5methods() -> None:
                 assert_close(float(row[f"seed{sd}_{pfx}_rmse_cm"]), rv, 4)
                 vals.append(rv)
             assert_close(float(row[f"three_seed_median_{pfx}_rmse_cm"]), float(np.median(vals)), 4)
+    assert len(seen_t2) == 150
 
 
 # ---------------------------------------------------------------------------
@@ -275,12 +278,14 @@ def check_table3_extended_7configs() -> None:
     # Full column-by-column cross-check of mine_extended_7configs_30items.csv (210 rows, incl. per-seed cols)
     ext_csv = load_csv("mine_extended_7configs_30items")
     assert len(ext_csv) == 210
+    seen_t3 = set()
     seed_idx = {(r["domain"], r["support"], r["segment"], r["channel"], r["method"], r["seed"]): r for r in rows_un}
     un_idx = {(r["domain"], r["support"], r["segment"], r["channel"], r["method"]): r["rmse_cm"] for r in items_un}
     l2_idx = {(r["domain"], r["support"], r["segment"], r["channel"], r["method"]): r["rmse_cm"] for r in items_l2}
     for row in ext_csv:
         seg = row["segment"].split()[-1]
         ch, m = row["measurand"], row["method"]
+        seen_t3.add((seg, ch, m))
         for sup in ("own", "common7"):
             for sd in (1, 2, 3):
                 rec = seed_idx["window", sup, seg, ch, m, sd]
@@ -303,6 +308,7 @@ def check_table3_extended_7configs() -> None:
                 assert row[col] == ""
             else:
                 assert_close(float(row[col]), v, 4)
+    assert len(seen_t3) == 210
 
     # Table III lower half: 513-zone detection, Probit, false alarms, amplitude recovery
     profiles = []
@@ -554,6 +560,12 @@ def check_tables4_5_roof_floor_convergence() -> None:
     ):
         row = t5_by_sub[sub_k]
         assert int(row["total_observations"]) == n_exp
+        assert int(row["roof_to_floor_measured"]) == n_exp
+        if sub_k == "convergence_only_pooled_station_rmse":
+            assert int(row["convergence_only"]) == n_exp
+        else:
+            assert row["convergence_only"] == ""
+        assert row["separated_level2"] == "" and row["missing"] == "" and row["csda_separated_rmse_cm"] == ""
         got = [float(row[c]) for c in ("csda_rmse_cm", "standard_m3c2_rmse_cm", "gicp_m3c2_rmse_cm", "gram_rigid_m3c2_rmse_cm", "gram_similarity_m3c2_rmse_cm")]
         assert_close(got, vals_exp, 4)
 
@@ -641,10 +653,12 @@ def check_tables6_7_sharing_10configs() -> None:
     # Full cell-by-cell validation of mine_10configs_sharing_30items.csv (300 rows)
     sh_csv = load_csv("mine_10configs_sharing_30items")
     assert len(sh_csv) == 300
+    seen_t6 = set()
     for row in sh_csv:
         seg = row["segment"].split()[-1]
         ch = row["measurand"]
         mk = lbl_to_mk[row["registration_scheme"], row["csda_correction_applied"]]
+        seen_t6.add((seg, ch, mk))
         for gated, pfx in ((False, "before_gating"), (True, "after_gating")):
             vals = []
             for sd in (1, 2, 3):
@@ -653,6 +667,7 @@ def check_tables6_7_sharing_10configs() -> None:
                 assert_close(float(row[f"seed{sd}_{pfx}_rmse_cm"]), rv, 4)
                 vals.append(rv)
             assert_close(float(row[f"three_seed_median_{pfx}_rmse_cm"]), float(np.median(vals)), 4)
+    assert len(seen_t6) == 300
 
     # Cross-check Example 05 NPZ arrays directly against Table VI mine_5methods_and_sharing
     ex05_npz = REPO / "examples" / "05_mine_profiles" / "mine_example_profiles.npz"
@@ -802,7 +817,7 @@ def check_tables8_9_empirical_error_bands() -> None:
     is_loc = lat["is_local_window"].astype(bool)
     assert_close([100.0 * np.mean(loo_hits), 100.0 * np.mean(loo_hits[~is_loc]), 100.0 * np.mean(loo_hits[is_loc])], [94.7, 95.0, 83.8], 1)
 
-    # Eq. (5) B_split independent verification from prealign.inlier_rmse_m (4-decimal meter serialization -> <=0.01 cm)
+    # Eq. (5) B_split numerical component consistency check on published Level-II stations using exported case-level sigma_reg_cm (<=0.01 cm)
     b_recon = mu["f_occ"] * np.sqrt(
         mu["sigma_sec_cm"] ** 2 + mu["sigma_fit_cm"] ** 2 + mu["sigma_int_cm"] ** 2
         + mu["sigma_reg_cm"] ** 2 + mu["sigma_axial_w_cm"] ** 2
@@ -926,8 +941,10 @@ def check_tables8_9_empirical_error_bands() -> None:
     # Full cell-by-cell validation of empirical_error_scale_and_coverage.csv (30 rows)
     emp_csv = load_csv("empirical_error_scale_and_coverage")
     assert len(emp_csv) == 30
+    seen_emp = set()
     for row in emp_csv:
         key = row["metric_or_subset"]
+        seen_emp.add((row["table"], key))
         if row["table"] == "Table_VIII":
             n_exp, vals_exp = t8_recomp[key]
             assert int(row["readings_n"]) == n_exp
@@ -939,6 +956,7 @@ def check_tables8_9_empirical_error_bands() -> None:
             assert_close([float(row["median_cm"]), float(row["q25_cm"]), float(row["q75_cm"])], s_exp, 4)
             assert_close([float(row["abs_error_over_scale_median"]), float(row["abs_error_over_scale_p95"])], z_exp, 4)
             assert_close([float(row["coverage_1x_pct"]), float(row["coverage_1p96x_pct"])], c_exp, 2)
+    assert len(seen_emp) == 30
 
 
 # ---------------------------------------------------------------------------
@@ -959,16 +977,21 @@ def check_table10_ablation_sensitivity() -> None:
         vals = list(s02[key].values())
         assert_close([min(vals), max(vals)], [lo, hi], 1)
 
-    # Recompute 4% axial stretch global scale deviation directly from the 30-case array
+    # Recompute 4% axial stretch global scale deviation directly from the 30 primary st4 case scales
+    st4_scales = np.array([float(c["scale"]) for c in d_prim["cases"] if c["arm"] == "st4"], float)
+    assert st4_scales.size == 30
+    gse_from_prim = 100.0 * np.abs(1.04 * st4_scales - 1.0)
     gse = np.asarray(mu["global_scale_err_pct"], float)
     assert gse.size == 30 and np.all(gse > 0)
-    assert_close([float(np.median(gse)), float(np.max(gse))], [0.2, 0.7], 1)
+    np.testing.assert_allclose(np.sort(gse_from_prim), np.sort(gse), rtol=0, atol=1e-4)
+    assert_close([float(np.median(gse_from_prim)), float(np.max(gse_from_prim))], [0.2, 0.7], 1)
     ax_aud = tb["auxiliary_checks"]["axial_scale_and_matching_audit"]
     assert ax_aud["n_cases"] == 30 and ax_aud["n_level2_observations"] == 2300
     assert_close([ax_aud["stationwise_longitudinal_err_median_m"], ax_aud["stationwise_longitudinal_err_p95_m"]], [0.08, 0.39], 2)
 
-    # Fig. 8c 1-10 cm vertical drift sweep recomputed directly from the 75 station-level cases
+    # Fig. 8c 1-10 cm vertical drift sweep (54 cases on Segments 01, 08, 10 from the 75-case archive)
     assert len(d_vd["cases"]) == 75
+    assert len([c for c in d_vd["cases"] if (c["level"] or 1) == 1]) == 30
     csda_1_10, refit_1_10, l2_pcts = [], [], []
     for lv in (1, 2, 4, 6, 8, 10):
         sub = [c for c in d_vd["cases"] if (c["level"] or 1) == lv and c["segment"] in ("01", "08", "10")]
@@ -1063,6 +1086,13 @@ def check_tables11_12_corridor() -> None:
 
     rows18 = load_csv("corridor_18measurements")
     assert len(rows18) == 18
+    assert len({(r["pair"], r["panel_id"]) for r in rows18}) == 18
+    for r in rows18:
+        if r["panel_id"] == "1":
+            assert r["installation_type"] == "unilateral" and float(r["reference_cm"]) == 7.4
+        else:
+            assert r["panel_id"] == "2" and r["installation_type"] == "bilateral" and float(r["reference_cm"]) == 14.8
+        assert (r["is_fixed_reference_b2"] == "true") == r["pair"].startswith("b2_")
     expected_t11 = [
         ("CSDA_cm",                (3.3, 4.3, 2.3, 1.1)),
         ("Standard_M3C2_cm",       (1.9, 3.4, 0.5, 0.9)),
@@ -1092,6 +1122,12 @@ def check_tables11_12_corridor() -> None:
     assert_close([min(ref_mads), max(ref_mads)], [1.1, 5.1], 1)
 
     rf_rows = load_csv("corridor_roof_floor_rmse")
+    assert len(rf_rows) == 132
+    assert len({(r["evaluation_group"], r["pair"], r["measurand"], r["method"]) for r in rf_rows}) == 132
+    for r in rf_rows:
+        n_r = int(r["common_stations_n"])
+        assert n_r > 0
+        assert_close(float(r["rmse_cm"]), math.sqrt(float(r["sse_cm2"]) / n_r), 3)
 
     def pooled_rf(group: str, method: str, meas: str | None = None):
         sub = [r for r in rf_rows if r["evaluation_group"] == group and r["method"] == method and (meas is None or r["measurand"] == meas)]
@@ -1156,9 +1192,21 @@ def check_applicability_and_runtime() -> None:
     tb = load_json("tim_comparison_and_error_bands")
 
     ax = d_aux["axial_abstention"]
-    for seg_k, thr in (("seg01", 10), ("seg10", 11), ("seg02", 12)):
-        for r in ax[seg_k]:
-            assert r["global_abstain_triggered"] == (r["injected_stretch_pct"] > thr)
+    expected_levels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15]
+    for seg_k, first_abstain in (("seg01", 11), ("seg10", 12), ("seg02", 13)):
+        recs_ax = ax[seg_k]
+        assert len(recs_ax) == 15
+        assert [int(r["injected_stretch_pct"]) for r in recs_ax] == expected_levels
+        triggered = []
+        for r in recs_ax:
+            pct = int(r["injected_stretch_pct"])
+            est_s = float(r["estimated_scale"])
+            flag = bool(r["global_abstain_triggered"])
+            assert flag == (abs(est_s - 1.0) > 0.10)
+            assert flag == (pct >= first_abstain)
+            if flag:
+                triggered.append(pct)
+        assert triggered and min(triggered) == first_abstain
 
     # Fig. 10b severe occlusion warnings: check actual occlusion fractions (61.2%-74.0%) and retained readings (32.9%-67.0%)
     occ = list(d_aux["occlusion"].values())
@@ -1183,6 +1231,12 @@ def check_applicability_and_runtime() -> None:
 
     rt = load_csv("runtime_benchmarks")
     assert len(rt) == 3
+    for r in rt:
+        u_s, a_s, tot_s = float(r["upstream_align_s"]), float(r["section_attribution_s"]), float(r["solver_total_s"])
+        L_m, p100 = float(r["effective_length_m"]), float(r["per_100m_s"])
+        assert L_m > 0 and float(r["wall_total_s"]) >= tot_s
+        assert_close(u_s + a_s, tot_s, 2)
+        assert_close(100.0 * tot_s / L_m, p100, 2)
     totals = [float(r["solver_total_s"]) for r in rt]
     per100 = [float(r["per_100m_s"]) for r in rt]
     mems = [float(r["peak_memory_mb"]) for r in rt]
