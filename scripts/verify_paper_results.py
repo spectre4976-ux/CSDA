@@ -1034,10 +1034,41 @@ def check_table10_ablation_sensitivity() -> None:
     assert_close(refit_1_10[-1], 9.0, 1)
     assert_close([l2_pcts[0], l2_pcts[-1]], [86.2, 57.1], 1)
 
-    # Table X individual parameter sweep checks (all 5 parameters separately)
+    # Table X individual parameter sweep checks — directly recomputed from Seed-1 sensitivity_profiles
     hp = tb["auxiliary_checks"]["high_pass_two_wall_rmse_cm"]
     assert_close([hp["off"], hp["window_9m"]], [2.8, 2.3], 1)
-    t10 = {r["setting"]: r["all30_median_own_rmse_cm"] for r in d_prim["results"]["table5"]}
+    s1_cases = {c["segment"]: c for c in d_prim["cases"] if c["arm"] == "st4" and c["seed"] == 1}
+    assert len(s1_cases) == 10
+    t10 = {}
+    t10_cl = {}
+    for row in d_prim["results"]["table5"]:
+        st = row["setting"]
+        profs = d_prim["sensitivity_profiles"][st]
+        assert len(profs) == 10
+        rmses_30, rmses_cl = [], []
+        for seg, prof in profs.items():
+            c = s1_cases[seg]
+            line = np.asarray(prof["polyline_s_xyz"], float)
+            q = (line[:, 1:] - np.asarray(c["sim_frame"]["centre"], float)) @ np.asarray(c["sim_frame"]["axis"], float)
+            s_phys = np.interp(prof["native_s"], line[:, 0], q, left=np.nan, right=np.nan)
+            w0, w1 = c["window_m"]
+            wmask = (~np.asarray(prof["edge"], bool)) & (s_phys >= w0) & (s_phys <= w1)
+            for ch in mc.CHANNELS:
+                tr = mc.injected_truth(c, s_phys, ch)
+                y = np.asarray([np.nan if v is None else v for v in prof["csda_cm"][ch]], float)
+                m = wmask & np.isfinite(y)
+                assert m.sum() >= 12
+                val = float(np.sqrt(np.mean((y[m] - tr[m]) ** 2)))
+                rmses_30.append(val)
+                if ch == "closure_h":
+                    rmses_cl.append(val)
+        med30, medcl = float(np.median(rmses_30)), float(np.median(rmses_cl))
+        assert np.isclose(med30, row["all30_median_own_rmse_cm"], rtol=0, atol=1e-6)
+        assert np.isclose(medcl, row["closure10_median_rmse_cm"], rtol=0, atol=1e-6)
+        t10[st] = med30
+        t10_cl[st] = medcl
+    assert len(t10) == 22
+    assert_close([t10_cl["hp_0"], t10_cl["default"]], [2.8, 2.3], 1)
     param_groups = [
         (["default", "station_0.25", "station_0.75", "station_1.00"], (1.3, 1.6)),
         (["default", "hp_0", "hp_5", "hp_13", "hp_15", "hp_17", "hp_21"], (1.4, 1.7)),
